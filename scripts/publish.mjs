@@ -93,6 +93,8 @@ if (mode === 'measure') {
             'rsync',
             [
                 '-aH',
+                '--chmod=D755,F644',
+                '--checksum',
                 ...options,
                 '--delay-updates',
                 '--itemize-changes',
