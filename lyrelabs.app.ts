@@ -5,6 +5,7 @@ const siteUrl = 'https://lyrelabs-app.github.io';
 
 export default {
     siteUrl,
+    inheritProjectProxies: true,
     airgap: {
         allowedDomains: [],
         inheritPacks: true,
