@@ -1,22 +1,30 @@
 // tests/integration/platform/web-runtime.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
+import { workerSource } from '../../../scripts/build/service-worker.mjs';
+
 async function fixture() {
     const dir = await mkdtemp(join(tmpdir(), 'lyrelabs-web-'));
     await mkdir(join(dir, 'app'), { recursive: true });
-    await mkdir(join(dir, 'scripts/build'), { recursive: true });
-    for (const name of ['build.mjs', 'sw.js', 'serve.mjs', 'model-download-proxy.mjs'])
-        await cp(
-            new URL(`../../../scripts/build/${name}`, import.meta.url),
-            join(dir, 'scripts/build', name),
-        );
+    await cp(new URL('../../../scripts/build/', import.meta.url), join(dir, 'scripts/build'), {
+        recursive: true,
+    });
+    await cp(
+        new URL('../../../src/settings/airgap.ts', import.meta.url),
+        join(dir, 'src/settings/airgap.ts'),
+    );
+    await symlink(
+        new URL('../../../node_modules/', import.meta.url),
+        join(dir, 'node_modules'),
+        'junction',
+    );
     await writeFile(join(dir, 'app/index.html'), '<html><head></head><body>LyreLabs</body></html>');
     await writeFile(join(dir, 'app/manifest.json'), '{}');
     await writeFile(
@@ -48,6 +56,40 @@ test('static build precaches only web assets, fingerprint changes and extension 
             (await readFile(join(dir, 'dist/web/sw.js'), 'utf8')).split('\n')[0],
             worker.split('\n')[0],
         );
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('on-demand packaging keeps extension and normal web assets local', async () => {
+    const dir = await fixture();
+    try {
+        const target = 'vendor/tool/sample.data';
+        const url = 'https://cdn.example.org/sample.data';
+        const source = join(dir, 'app', target);
+        await mkdir(join(dir, 'app/vendor/tool'), { recursive: true });
+        await mkdir(join(dir, 'app/src/embed'), { recursive: true });
+        await writeFile(source, 'local bytes');
+        await writeFile(join(dir, 'app/src/main.js'), 'export const main = true;');
+        await writeFile(join(dir, 'app/src/embed/docs-api.js'), 'export const docs = true;');
+        await writeFile(
+            join(dir, 'downloads.json'),
+            JSON.stringify({ assets: [{ target, url, onDemand: true }] }),
+        );
+        const build = (...flags) =>
+            execFileSync(process.execPath, ['scripts/build/build.mjs', '--fixture', ...flags], {
+                cwd: dir,
+            });
+        const read = (file) => readFile(join(dir, 'dist', file), 'utf8');
+        build('--on-demand');
+        await assert.rejects(read('web/' + target), { code: 'ENOENT' });
+        assert.equal(await read('extension/' + target), 'local bytes');
+        assert.ok((await read('web/sw.js')).includes(url));
+        assert.ok((await read('web/src/embed/docs-api.js')).includes('register-sw.js'));
+        assert.ok(!(await read('extension/src/main.js')).includes('register-sw.js'));
+        build();
+        assert.equal(await read('web/' + target), 'local bytes');
+        assert.ok(!(await read('web/sw.js')).includes(url));
     } finally {
         await rm(dir, { recursive: true, force: true });
     }
@@ -456,7 +498,7 @@ test('optional renderer modules are not precached, are cached on first use and r
             };
         },
     };
-    const worker = await readFile(new URL('../../../scripts/build/sw.js', import.meta.url), 'utf8');
+    const worker = await workerSource();
     vm.runInNewContext(
         `const BUILD_ID='fixture'; const STATIC_FILES=['index.html','${path}'];\n${worker}`,
         {

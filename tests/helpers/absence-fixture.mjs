@@ -24,6 +24,8 @@ export function absenceFixture(label) {
             'packages',
             'scripts',
             'assets',
+            'LICENSE',
+            'licenses',
             'models',
             'tests',
             'package.json',

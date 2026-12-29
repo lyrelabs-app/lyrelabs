@@ -33,6 +33,12 @@ The first full build downloads several gigabytes of browser runtimes and export 
 
 For iterative work across sibling checkouts, run `npm run dev -- --local` so edits in active packs trigger automatic rebuilds. Re-run `npm install` whenever dependency declarations change, since each application maintains its own lockfile.
 
+### Deploy a smaller web build
+
+Run `npm run build:full -- --web-only --on-demand` to fetch optional binaries on first use. Each enabled pack declares its own sources. The build still needs space to stage and verify the original files.
+
+To serve project archives separately, set `LYRELABS_PROJECT_ASSETS_URL` to an HTTPS directory ending in `/` before building. Publish the contents of `dist/project-assets` there before deploying `dist/web`. The host must allow cross-origin requests and byte ranges. Keep the previous archives available while clients use earlier builds. See [asset delivery](https://github.com/lyrelabs-app/lyrelabs.github.io/blob/main/docs/core/developer/reference/asset-downloads.md) for offline access and host requirements.
+
 ## Build the app suite
 
 With the sibling checkouts installed, use `npm run build:full:apps` to stage the workbench and each standalone app under `dist/site/<id>/`. Capture the example videos before building the applications. Run `npm run docs:build:apps` afterwards for the matching guides under `dist/site/docs/<id>/`. Deploy the contents of `dist/site/` at the web root.

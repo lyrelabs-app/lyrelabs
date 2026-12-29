@@ -227,6 +227,8 @@ for (const id of selected) {
             // The isolated workspace is removed after publication.
             run('build', ...(pass.includes('--web-only') ? ['--move-staging'] : []), ...pass);
             publish(join(cwd, 'dist/web'), join(target, id));
+            const archives = join(cwd, 'dist/project-assets');
+            if (existsSync(archives)) cpSync(archives, join(host, 'dist/project-assets'), { recursive: true, force: false });
             for (const name of ['extension', 'packaging']) {
                 const dir = join(cwd, 'dist', name);
                 if (existsSync(dir)) publish(dir, join(host, 'dist/apps', id, name));

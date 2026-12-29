@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { appConfig } from '../../../app/src/app-config.js';
+
 import {
     parseConfig,
     readConfig,
@@ -22,7 +24,7 @@ test('configuration ignores retired standalone settings and excludes credentials
     const s = memory();
     s.setItem('theme', 'light');
     s.setItem('modelBackend', 'webgpu');
-    assert.equal(readConfig(s, 'settings').theme, 'dark');
+    assert.equal(readConfig(s, 'settings').theme, appConfig.defaultTheme.palette);
     assert.equal(readConfig(s, 'settings').backend, 'wasm');
     const p = writeConfig(s, 'settings', {
         theme: 'light',

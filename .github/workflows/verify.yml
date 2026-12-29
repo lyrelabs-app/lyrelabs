@@ -1,5 +1,16 @@
 name: Application checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      pages:
+        type: boolean
+        default: false
+    secrets:
+      LYRELABS_READ_TOKEN:
+        required: false
 permissions:
   contents: read
 jobs:
@@ -13,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: lyrelabs
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
@@ -102,4 +114,10 @@ jobs:
       - run: npm test
       - run: npm run test:plugins
       - run: npm run test:absence
-      - run: npm run build:full
+      - run: npm run build:full -- ${{ inputs.pages && '--on-demand --web-only' || '' }}
+        env:
+          LYRELABS_PROJECT_ASSETS_URL: ${{ vars.LYRELABS_PROJECT_ASSETS_URL }}
+      - uses: ./core/.github/actions/upload-pages
+        if: inputs.pages
+        with:
+          path: lyrelabs/dist/web

@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { appConfig } from '../../../app/src/app-config.js';
+
 import { setProjectScope } from '../../../app/src/projects/scope.js';
 import {
     shareAvailability,
@@ -91,6 +93,6 @@ test('account workspace config shares settings and isolates properties per proje
     new WorkspacePersistence(storage).save({ theme: 'light' }, { page: 'sessions' });
     assert.equal(readConfig(storage, 'properties').page, 'sessions');
     data.set('lyrelabs-current-user', 'b');
-    assert.equal(readConfig(storage, 'settings').theme, 'dark');
+    assert.equal(readConfig(storage, 'settings').theme, appConfig.defaultTheme.palette);
     setProjectScope(null);
 });
