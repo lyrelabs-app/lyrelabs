@@ -63,7 +63,7 @@ To refresh only the repository illustrations, run `npm run capture:readme:apps -
 
 ### Restore a release
 
-[Download the version 1.0.0 media](https://github.com/lyrelabs-app/lyrelabs/releases/tag/v1.0.0) or restore the files with Python 3 and an authenticated GitHub CLI. After `npm run install:apps`, run `npm run restore:media` before building the apps and guides. Add `-- --app texlyre` to restore one app. The command verifies each archive and preserves local edits.
+[Download the version 1.0.0 media](https://github.com/lyrelabs-app/lyrelabs/releases/tag/v1.0.0-media.1) or restore the files with Python 3 and an authenticated GitHub CLI. After `npm run install:apps`, run `LYRELABS_MEDIA_TAG=v1.0.0-media.1 npm run restore:media` for the combined English, German, Arabic and Simplified Chinese collection. Standalone guides retain their app-specific captures. Add `-- --app texlyre` to restore one app. The command verifies each archive and preserves local edits.
 
 Maintainers can run `npm run publish:release -- --dry-run` to check archive sizes and `npm run publish:release` to upload to the matching draft release. Review the assets before publishing the draft. Each project archive includes its walkthroughs. The guide archives contain screenshots, posters, videos and capture metadata.
 

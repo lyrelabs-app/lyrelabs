@@ -36,6 +36,7 @@ jobs:
     runs-on: ${{ vars.SITE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     env:
+      LYRELABS_MEDIA_TAG: ${{ vars.LYRELABS_MEDIA_TAG }}
       TARGET: ${{ inputs.target != 'configured' && inputs.target || vars.SITE_TARGET }}
       ORIGIN: ${{ vars.SITE_ORIGIN }}
       ASSETS: ${{ inputs.assets || vars.SITE_ASSETS || 'release' }}

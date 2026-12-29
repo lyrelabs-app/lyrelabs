@@ -16,7 +16,7 @@ const load = (id) => JSON.parse(readFileSync(`translations/${id}.json`, 'utf8'))
 test('the IDE selects cardinal forms independently for search results and files', (ctx) => {
     ctx.after(() => installTranslations('en'));
     const counts = [0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 111, 1.5];
-    for (const id of ['en', 'de', 'ar']) {
+    for (const id of ['en', 'de', 'ar', 'zh-CN', 'es', 'it']) {
         const catalogue = load(id);
         installTranslations(id, catalogue);
         const rules = new Intl.PluralRules(id);
@@ -46,6 +46,12 @@ test('the IDE selects cardinal forms independently for search results and files'
                 t('This session expires after {{0}} minutes.', 2),
                 'تنتهي صلاحية هذه الجلسة بعد دقيقتين.',
             );
+        } else if (id === 'zh-CN') {
+            assert.equal(files(2), '2 个文件');
+            assert.equal(prompt, '在1 个文件中替换2 个匹配项？');
+        } else if (id === 'es' || id === 'it') {
+            assert.ok(prompt.includes(files(1)));
+            assert.ok(prompt.includes(t('{{0}} matches', 2)));
         } else {
             assert.equal(
                 prompt,
@@ -87,6 +93,9 @@ test('a language change requests just the selected build output', async (ctx) =>
     for (const [id, dir] of [
         ['ar', 'rtl'],
         ['de', 'ltr'],
+        ['es', 'ltr'],
+        ['it', 'ltr'],
+        ['zh-CN', 'ltr'],
         ['en', 'ltr'],
     ]) {
         await loadInterfaceLanguage(id);

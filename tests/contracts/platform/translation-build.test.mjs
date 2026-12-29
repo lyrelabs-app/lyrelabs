@@ -1,6 +1,6 @@
 // tests/contracts/platform/translation-build.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -102,29 +102,34 @@ test('language providers can cover other tools without enabling them or shipping
 test('the workbench stages complete merged catalogues and the translator template', () => {
     const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
     const sources = read('translation-sources.json');
-    assert.deepEqual(
-        sources.filter(({ path }) => existsSync(join(path, 'ar.json'))).map(({ id }) => id),
-        ['texlyre'],
-    );
     const base = read('translations/base-en.json');
     assert.deepEqual(base, baseEnglish(read('translations/en.json')));
     assert.deepEqual(read('app/translations/base-en.json'), base);
     const report = read('translation-report.json');
-    const provider = sources.find(({ id }) => id === 'texlyre');
-    const core = sources.find(({ id }) => id === 'core');
-    const source = read(join(provider.path, 'ar.json'));
-    const scope = baseEnglish({
-        ...read(join(core.path, 'en.json')),
-        ...read(join(provider.path, 'en.json')),
-    });
-    assert.deepEqual(Object.keys(source).sort(), Object.keys(localeTemplate(scope, 'ar')).sort());
-    const arabic = read('translations/ar.json');
-    assert.equal(arabic.Files, 'الملفات');
-    assert.ok(!Object.hasOwn(source, 'Add constraint'));
-    assert.ok(report.ar.fallback.includes('Add constraint'));
-    for (const key of report.ar.fallback) {
-        assert.ok(!Object.hasOwn(scope, key));
-        assert.equal(arabic[key], base[key]);
+    for (const locale of ['ar', 'zh-CN']) {
+        for (const { path } of sources) {
+            const scope = baseEnglish(read(join(path, 'en.json')));
+            const messages = read(join(path, locale + '.json'));
+            assert.deepEqual(Object.keys(messages).sort(), Object.keys(localeTemplate(scope, locale)).sort(), path);
+        }
+        assert.deepEqual(report[locale].fallback, []);
+    }
+    assert.equal(read('translations/ar.json').Files, 'الملفات');
+    for (const locale of ['es', 'it']) {
+        const provider = sources.find(({ id }) => id === 'texlyre');
+        const core = sources.find(({ id }) => id === 'core');
+        const scope = baseEnglish({
+            ...read(join(core.path, 'en.json')),
+            ...read(join(provider.path, 'en.json')),
+        });
+        const messages = read(join(provider.path, locale + '.json'));
+        assert.deepEqual(Object.keys(messages).sort(), Object.keys(localeTemplate(scope, locale)).sort());
+        assert.ok(report[locale].fallback.includes('Add constraint'));
+        const merged = read('translations/' + locale + '.json');
+        for (const key of report[locale].fallback) {
+            assert.ok(!Object.hasOwn(scope, key));
+            assert.equal(merged[key], base[key]);
+        }
     }
     for (const [id, { missing }] of Object.entries(report)) {
         assert.deepEqual(missing, [], id);

@@ -115,10 +115,10 @@ test('project filters and source actions use distinct object glyphs', () => {
     );
 });
 
-test('account settings always use the cogwheel and direct project downloads use the download glyph', () => {
+test('settings, profile configuration and project downloads use distinct icons', () => {
     const account = readFileSync('src/components/profile/AccountMenu.tsx', 'utf8');
     assert.match(account, /icon="settings"\s+className="icon-action account-settings"/);
-    assert.match(account, /icon="settings"\s+aria-haspopup="dialog"[\s\S]*?Profile settings/);
+    assert.match(account, /icon="configure"\s+aria-haspopup="dialog"[\s\S]*?Profile configuration/);
     const header = readFileSync('src/components/project/ProjectHeader.tsx', 'utf8');
     assert.match(
         header,

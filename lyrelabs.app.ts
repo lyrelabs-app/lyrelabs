@@ -21,7 +21,7 @@ export default {
         system: { light: 'ocean-light', dark: 'ocean-dark' },
         allowMobileAutoSwitch: true,
     },
-    capture: { languages: ['en', 'de'], screenshotConcurrency: 2, width: 1600, height: 900 },
+    capture: { languages: ['en', 'de', 'ar', 'zh-CN'], screenshotConcurrency: 2, width: 1600, height: 900 },
     branding: {
         tintLogo: true,
         splash: './assets/splash.svg',

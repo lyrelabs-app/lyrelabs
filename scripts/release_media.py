@@ -14,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = 'lyrelabs.github.io'
 REPOSITORY = 'lyrelabs-app/lyrelabs'
-TAG = 'v' + json.loads((ROOT / 'lyrelabs/package.json').read_text())['version']
+TAG = os.environ.get('LYRELABS_MEDIA_TAG') or 'v' + json.loads((ROOT / 'lyrelabs/package.json').read_text())['version']
 # Keep uploads resumable on connections with a limited upstream rate.
 PART_SIZE = 384 * 1024 ** 2
 ASSET = re.compile(r'([a-z][\w-]*)-(guides|projects)-(\d{3})\.zip')
