@@ -1,0 +1,60 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        {
+            "name": "@lyrelabs/everything",
+            "source": "file:../ide-extension_puter-everything",
+            "localOverride": "../ide-extension_puter-everything"
+        },
+        {
+            "name": "@lyrelabs/texlyre",
+            "source": "file:../texlyre",
+            "localOverride": "../texlyre"
+        },
+        {
+            "name": "@lyrelabs/codelyre",
+            "source": "file:../codelyre",
+            "localOverride": "../codelyre"
+        },
+        {
+            "name": "@lyrelabs/data",
+            "source": "file:../data",
+            "localOverride": "../data"
+        },
+        {
+            "name": "@lyrelabs/mlyre",
+            "source": "file:../mlyre",
+            "localOverride": "../mlyre"
+        },
+        {
+            "name": "@lyrelabs/scilyre",
+            "source": "file:../scilyre",
+            "localOverride": "../scilyre"
+        },
+        {
+            "name": "@lyrelabs/cadlyre",
+            "source": "file:../cadlyre",
+            "localOverride": "../cadlyre"
+        },
+        {
+            "name": "@lyrelabs/circlyre",
+            "source": "file:../circlyre",
+            "localOverride": "../circlyre"
+        },
+        {
+            "name": "@lyrelabs/simlyre",
+            "source": "file:../simlyre",
+            "localOverride": "../simlyre"
+        },
+        {
+            "name": "@lyrelabs/explyre",
+            "source": "file:../explyre",
+            "localOverride": "../explyre"
+        }
+    ],
+    "examples": {
+        "name": "@lyrelabs/examples",
+        "source": "file:../examples",
+        "localOverride": "../examples"
+    }
+}

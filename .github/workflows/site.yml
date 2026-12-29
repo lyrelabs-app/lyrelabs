@@ -1,0 +1,145 @@
+name: Publish site
+
+on:
+  workflow_dispatch:
+    inputs:
+      assets:
+        description: Generated media
+        type: choice
+        options: [release, without-media]
+        default: release
+      target:
+        description: Publication target
+        type: choice
+        options: [configured, pages, check]
+        default: configured
+  push:
+    branches: [main]
+    paths: [package.json]
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 */3 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'lyrelabs-app/lyrelabs' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'release') &&
+      (github.event_name == 'workflow_dispatch' || vars.SITE_TARGET != '')
+    runs-on: ${{ vars.SITE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    env:
+      TARGET: ${{ inputs.target != 'configured' && inputs.target || vars.SITE_TARGET }}
+      ORIGIN: ${{ vars.SITE_ORIGIN }}
+      ASSETS: ${{ inputs.assets || vars.SITE_ASSETS || 'release' }}
+    outputs:
+      pages: ${{ steps.artifact.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lyrelabs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check application versions and fetch site sources
+        id: versions
+        env:
+          LYRELABS_DEPLOY_KEYS: ${{ secrets.LYRELABS_DEPLOY_KEYS }}
+        run: |
+          case "$TARGET" in
+            pages|ssh|s3|check) ;;
+            *) echo 'Set SITE_TARGET to pages, ssh or s3.' >&2; exit 1 ;;
+          esac
+          if [[ -z "$ORIGIN" ]]; then
+            ORIGIN=$(node --input-type=module -e "import app from './lyrelabs/lyrelabs.app.ts'; console.log(app.siteUrl)")
+            echo "ORIGIN=$ORIGIN" >> "$GITHUB_ENV"
+          fi
+          if [[ -n "$LYRELABS_DEPLOY_KEYS" ]]; then
+            mkdir -p "$HOME/.ssh"
+            curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' >> "$HOME/.ssh/known_hosts"
+          fi
+          SITE_VERSION_URL="$ORIGIN/site-version.txt" node lyrelabs/scripts/checkout-site.mjs
+      - name: Install dependencies
+        if: steps.versions.outputs.changed == 'true'
+        run: |
+          npm ci --prefix lyrelabs
+          npm ci --prefix lyrelabs.github.io
+      - name: Restore verified release media
+        if: steps.versions.outputs.changed == 'true' && env.ASSETS == 'release'
+        working-directory: lyrelabs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run restore:media
+      - name: Build apps and guides
+        if: steps.versions.outputs.changed == 'true'
+        working-directory: lyrelabs
+        env:
+          STAMP: ${{ steps.versions.outputs.stamp }}
+        run: |
+          flags=(--origin "$ORIGIN")
+          case "$ASSETS" in
+            release) ;;
+            without-media) flags+=(--without-media) ;;
+            *) exit 1 ;;
+          esac
+          npm run build:full:apps -- --web-only "${flags[@]}"
+          npm run docs:build:apps -- "${flags[@]}"
+          printf '%s\n' "$STAMP" > dist/site/site-version.txt
+          npm run measure:site
+      - name: Publish to storage
+        if: steps.versions.outputs.changed == 'true' && (env.TARGET == 'ssh' || env.TARGET == 's3')
+        working-directory: lyrelabs
+        env:
+          DESTINATION: ${{ vars.SITE_DESTINATION }}
+          ENDPOINT: ${{ vars.SITE_S3_ENDPOINT }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SSH_KEY: ${{ secrets.SITE_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SITE_KNOWN_HOSTS }}
+        run: |
+          flags=(--destination "$DESTINATION")
+          if [[ "$TARGET" == ssh ]]; then
+            [[ "$DESTINATION" == ssh://* || "$DESTINATION" =~ ^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+:[a-zA-Z0-9._/-]+$ ]] || exit 1
+            umask 077
+            keys=$(mktemp -d)
+            trap 'rm -rf "$keys"' EXIT
+            printf '%s\n' "$SSH_KEY" > "$keys/identity"
+            printf '%s\n' "$KNOWN_HOSTS" > "$keys/known_hosts"
+            export RSYNC_RSH="ssh -i $keys/identity -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keys/known_hosts"
+          else
+            [[ "$DESTINATION" == s3://* ]] || exit 1
+            if [[ -n "$ENDPOINT" ]]; then flags+=(--endpoint "$ENDPOINT"); fi
+          fi
+          unset SSH_KEY KNOWN_HOSTS
+          npm run publish:site -- "${flags[@]}"
+      - name: Check Pages limits
+        if: steps.versions.outputs.changed == 'true' && env.TARGET == 'pages'
+        working-directory: lyrelabs
+        run: npm run measure:site -- --pages
+      - uses: actions/upload-pages-artifact@v4
+        id: artifact
+        if: steps.versions.outputs.changed == 'true' && env.TARGET == 'pages'
+        with:
+          path: lyrelabs/dist/site
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

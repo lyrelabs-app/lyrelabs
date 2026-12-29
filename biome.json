@@ -1,0 +1,5 @@
+{
+    "extends": [
+        "@lyrelabs/core/biome.base.json"
+    ]
+}

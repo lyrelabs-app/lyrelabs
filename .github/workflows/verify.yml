@@ -1,0 +1,105 @@
+name: Application checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository_owner != 'lyrelabs-app'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lyrelabs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lyrelabs
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/core
+          path: core
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/ide-extension_puter-everything
+          path: ide-extension_puter-everything
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/cadlyre
+          path: cadlyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/circlyre
+          path: circlyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/codelyre
+          path: codelyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/data
+          path: data
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/explyre
+          path: explyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/mlyre
+          path: mlyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/scilyre
+          path: scilyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/simlyre
+          path: simlyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/texlyre
+          path: texlyre
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/examples
+          path: examples
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LYRELABS_READ_TOKEN || github.token }}
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/lyrelabs.github.io
+          path: lyrelabs.github.io
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lyrelabs/package-lock.json
+      - run: npm ci
+      - run: npm run lint:boundaries
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:plugins
+      - run: npm run test:absence
+      - run: npm run build:full

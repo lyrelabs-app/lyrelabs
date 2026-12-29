@@ -1,0 +1,11 @@
+/.lyrelabs/
+node_modules/
+.cache/
+/dist/
+/build-assets/
+*.log
+*.tsbuildinfo
+userdata.local.json
+userdata.local.mobile.json
+.github/
+/showcase/

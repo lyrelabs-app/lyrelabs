@@ -1,0 +1,15 @@
+{
+    "extends": "@lyrelabs/core/tsconfig.base.json",
+    "include": [
+        "lyrelabs.*.ts",
+        ".lyrelabs/generated/src/**/*.ts",
+        ".lyrelabs/generated/src/**/*.tsx",
+        ".lyrelabs/generated/packages/**/*.ts",
+        ".lyrelabs/generated/packages/**/*.tsx"
+    ],
+    "exclude": [
+        "**/tests",
+        "**/examples",
+        "**/node_modules"
+    ]
+}
