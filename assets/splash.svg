@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <defs>
+        <clipPath id="lyreFlask">
+            <path d="M78 24 V49 L29 132 Q18 149 38 149 H162 Q182 149 171 132 L122 49 V24 Z"/>
+        </clipPath>
+    </defs>
+    <g transform="translate(0 13.5)">
+        <g clip-path="url(#lyreFlask)" fill="currentColor">
+            <path opacity=".32" d="M17 156 Q38 156 59 156 T101 156 T143 156 T185 156 V160 H17 Z">
+                <animate id="lyreFill" data-ready="0.56" attributeName="d" begin="indefinite" dur=".48s" fill="freeze"
+                    keyTimes="0;.22;.48;.7;.88;1"
+                    values="M17 156 Q38 156 59 156 T101 156 T143 156 T185 156 V160 H17 Z;
+                            M17 156 Q38 156 59 156 T101 156 T143 156 T185 156 V160 H17 Z;
+                            M17 116 Q38 100 59 116 T101 116 T143 116 T185 116 V160 H17 Z;
+                            M17 81 Q38 94 59 81 T101 81 T143 81 T185 81 V160 H17 Z;
+                            M17 67 Q38 62 59 67 T101 67 T143 67 T185 67 V160 H17 Z;
+                            M17 69 Q38 69 59 69 T101 69 T143 69 T185 69 V160 H17 Z"/>
+            </path>
+            <circle cx="69" cy="139" r="0">
+                <animate attributeName="r" begin="lyreFill.begin+.2s" dur=".25s" values="0;4;3;0"/>
+                <animate attributeName="cy" begin="lyreFill.begin+.2s" dur=".25s" from="139" to="104"/>
+            </circle>
+            <circle cx="130" cy="138" r="0">
+                <animate attributeName="r" begin="lyreFill.begin+.26s" dur=".22s" values="0;3;2;0"/>
+                <animate attributeName="cy" begin="lyreFill.begin+.26s" dur=".22s" from="138" to="100"/>
+            </circle>
+        </g>
+        <path fill="currentColor" d="M105 23">
+            <animate attributeName="d" dur=".31s" keyTimes="0;.24;.51;.87;.94;1"
+                values="M105 23 C105 23 105 23 105 23 C105 23 105 23 105 23 C105 23 105 23 105 23 Z;
+                        M105 23 C105 30 112 32 112 37 C112 46 98 46 98 37 C98 32 105 30 105 23 Z;
+                        M105 35 C105 44 112 48 112 54 C112 64 98 64 98 54 C98 48 105 44 105 35 Z;
+                        M105 90 C105 102 111 105 111 109 C111 118 99 118 99 109 C99 105 105 102 105 90 Z;
+                        M105 110 C105 111 114 112 114 115 C114 120 96 120 96 115 C96 112 105 111 105 110 Z;
+                        M105 121 C105 121 105 121 105 121 C105 121 105 121 105 121 C105 121 105 121 105 121 Z"/>
+        </path>
+        <g stroke="currentColor" stroke-width="12">
+            <path d="M122 24 V49 L171 132 Q182 149 162 149 H121"/>
+            <path d="M78 24 V49 L29 132 Q18 149 38 149 H84 L105.218 118.688">
+                <animate attributeName="d" begin=".27s" dur=".1s" fill="freeze"
+                    values="M78 24 V49 L29 132 Q18 149 38 149 H84 L105.218 118.688;
+                            M78 24 V49 L29 132 Q18 149 38 149 H84 L112 125;
+                            M78 24 V49 L29 132 Q18 149 38 149 H84 L119 137;
+                            M78 24 V49 L29 132 Q18 149 38 149 H84 L122 149"/>
+            </path>
+            <path stroke="var(--text)" stroke-dasharray="36 250" stroke-dashoffset="36"
+                d="M84 149 H38 Q18 149 29 132 L78 49 V24 M121 149 H162 Q182 149 171 132 L122 49 V24">
+                <animate attributeName="stroke-dashoffset" begin=".37s" dur=".32s" from="36" to="-200"/>
+            </path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="7" opacity="0"
+                d="M69 92 L78 92 L85 92 L93 92 L102 92 L112 92 L120 92 L131 92">
+                <animate attributeName="opacity" begin=".37s" dur=".09s" from="0" to="1" fill="freeze"/>
+                <animate attributeName="d" begin=".37s" dur=".78s" repeatCount="indefinite" end="lyreFill.begin" fill="freeze"
+                    values="M69 92 L78 92 L85 92 L93 92 L102 92 L112 92 L120 92 L131 92;
+                            M69 92 L78 92 L85 83 L93 108 L102 70 L112 101 L120 92 L131 92;
+                            M69 92 L78 92 L85 90 L93 95 L102 88 L112 94 L120 92 L131 92;
+                            M69 92 L78 92 L85 99 L93 80 L102 106 L112 86 L120 92 L131 92;
+                            M69 92 L78 92 L85 92 L93 92 L102 92 L112 92 L120 92 L131 92"/>
+                <animate attributeName="d" begin="lyreFill.begin" dur=".14s" fill="freeze"
+                    to="M76 93 L80 97 L86 103 L92 109 L100 101 L109 92 L116 85 L122 79"/>
+            </path>
+        </g>
+    </g>
+</svg>

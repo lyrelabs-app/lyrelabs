@@ -24,6 +24,7 @@ export default {
     capture: { languages: ['en', 'de'], screenshotConcurrency: 2, width: 1600, height: 900 },
     branding: {
         tintLogo: true,
+        splash: './assets/splash.svg',
         assetsDir: './assets/application',
         icons: {
             faviconSvg: 'favicon.svg',
