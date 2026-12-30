@@ -106,6 +106,7 @@ function stageDocs(tmp, id, combined, capture) {
     const dir = join(tmp, 'site');
     stage(site, dir, join(site, 'node_modules'), [
         'build',
+        'build-home',
         'static',
         '.docusaurus',
         '.synced-docs',
@@ -185,7 +186,7 @@ for (const id of selected) {
             task === 'build:full'
                 ? site
                 : stageDocs(tmp, id, root === host, task.startsWith('capture:'));
-        if (task === 'docs:build') {
+        if (task !== 'build:full') {
             copyFileSync(
                 join(root, config.branding.assetsDir, config.branding.icons.faviconSvg),
                 join(docs, 'static/img/application.svg'),
@@ -201,6 +202,7 @@ for (const id of selected) {
             LYRELABS_DOCS_TITLE: config.title,
             LYRELABS_DOCS_EXTENSION: String(!!config.buildExtension),
             LYRELABS_DOCS_ICON: 'img/application.svg',
+            LYRELABS_DOCS_TINT_LOGO: String(!!config.branding.tintLogo),
             LYRELABS_DOCS_TAGLINE: config.tagline,
             LYRELABS_DOCS_SITE: docs,
             LYRELABS_DOCS_RUNTIME_ROOT: join(target, id),
@@ -253,6 +255,21 @@ for (const id of selected) {
         } else if (task === 'docs:build') {
             run('run', 'docs:build', ...pass);
             publish(join(docs, 'build'), join(target, 'docs', id));
+            if (root === host) {
+                const apps = [...profiles]
+                    .filter(([key, app]) => app.root !== host && existsSync(join(target, key, 'index.html')))
+                    .map(([id, { config: { title, tagline } }]) => ({ id, title, tagline }));
+                execFileSync(process.execPath, [
+                    join(docs, 'node_modules/@docusaurus/core/bin/docusaurus.mjs'),
+                    'build', '--config', join(docs, 'docusaurus.home.ts'), '--out-dir', 'build-home',
+                ], {
+                    cwd: docs,
+                    env: { ...env, LYRELABS_SITE_APPS: JSON.stringify(apps) },
+                    stdio: 'inherit',
+                });
+                for (const entry of ['index.html', 'assets', 'sitemap.xml'])
+                    publish(join(docs, 'build-home', entry), join(target, entry));
+            }
         } else throw Error('Unknown suite task');
     } finally {
         rmSync(tmp, { recursive: true, force: true });

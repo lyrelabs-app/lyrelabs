@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 180 180" fill="none" aria-hidden="true">
     <defs>
         <clipPath id="lyreFlask">
             <path d="M78 24 V49 L29 132 Q18 149 38 149 H162 Q182 149 171 132 L122 49 V24 Z"/>
@@ -34,7 +34,7 @@
                         M105 110 C105 111 114 112 114 115 C114 120 96 120 96 115 C96 112 105 111 105 110 Z;
                         M105 121 C105 121 105 121 105 121 C105 121 105 121 105 121 C105 121 105 121 105 121 Z"/>
         </path>
-        <g stroke="currentColor" stroke-width="12">
+        <g stroke="currentColor" stroke-width="20">
             <path d="M122 24 V49 L171 132 Q182 149 162 149 H121"/>
             <path d="M78 24 V49 L29 132 Q18 149 38 149 H84 L105.218 118.688">
                 <animate attributeName="d" begin=".27s" dur=".1s" fill="freeze"

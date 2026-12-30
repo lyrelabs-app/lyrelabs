@@ -41,7 +41,7 @@ To serve project archives separately, set `LYRELABS_PROJECT_ASSETS_URL` to an HT
 
 ## Build the app suite
 
-With the sibling checkouts installed, use `npm run build:full:apps` to stage the workbench and each standalone app under `dist/site/<id>/`. Capture the example videos before building the applications. Run `npm run docs:build:apps` afterwards for the matching guides under `dist/site/docs/<id>/`. Deploy the contents of `dist/site/` at the web root.
+With the sibling checkouts installed, use `npm run build:full:apps` to stage the workbench and each standalone app under `dist/site/<id>/`. Capture the example videos before building the applications. Run `npm run docs:build:apps` afterwards for the matching guides under `dist/site/docs/<id>/`. The LyreLabs guide build also generates the homepage with links to the apps present in the build. Deploy the contents of `dist/site/` at the web root and serve `index.html` at `/`. The workspace remains at `/lyrelabs/`.
 
 The three suite commands accept `-- --list-apps` or a selection such as `-- --app texlyre --app circlyre`. Capture uses each profile’s `lyrelabs.app.ts`. The option `--screenshot-concurrency 2` runs up to two screenshot workers and keeps video recording sequential. See the [deployment and capture guide](https://github.com/lyrelabs-app/lyrelabs.github.io/blob/main/docs/core/developer/documentation.md) for configuration and overrides.
 

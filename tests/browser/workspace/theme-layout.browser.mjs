@@ -35,13 +35,13 @@ const { outputFiles } = await build({
                     <div className="brand sidebar-brand"><button className="sidebar-toggle" onClick={toggle}>Menu</button></div>
                     <nav>{['Explore','Sessions','Datasets','Environments','Models','Evaluation','Flows','IDE','Plugins'].map(label =>
                         <button key={label} className={'nav'+(label===page?' active':'')} aria-current={label===page?'page':undefined} onClick={() => setPage(label)}>
-                            <svg className="app-icon"/><span>{label}</span>
+                            <svg className="app-icon"/><span>{label}</span><span className="nav-count">1</span>
                         </button>)}</nav>
                     <div className="sidebar-utilities"><button>Theme</button></div>
                     <div className="sidebar-foot"><button>Browser storage</button></div>
                 </aside>
                 <div className="workspace-main">
-                    <header className="project-bar"><strong>Project</strong><button>Settings</button></header>
+                    <header className="project-bar"><button className="project-back icon-button"><svg className="app-icon"/><span className="command-label">Projects</span></button><strong>Project</strong><button>Settings</button></header>
                     <main className="workspace-scroll workspace-pages"><section className="page"><div className="panel">{page}</div></section></main>
                 </div>
             </div>;
@@ -73,6 +73,15 @@ await withChromiumPage(async (page) => {
             current.height >= 44 && current.width >= 44 && document.documentElement.scrollWidth === innerWidth;
     })()`);
     assert.ok(await fit());
+    const centered = await page.evaluate(`(() => {
+        const button = document.querySelector('.project-back');
+        const icon = button.querySelector('svg').getBoundingClientRect();
+        const bounds = button.getBoundingClientRect();
+        const current = document.querySelector('.nav.active');
+        return Math.abs(icon.left + icon.width / 2 - bounds.left - bounds.width / 2) < 1 &&
+            current.innerText.trim() === 'Plugins';
+    })()`);
+    assert.ok(centered, 'Project icon is off centre or navigation label is hidden');
     for (const dir of ['rtl', 'ltr']) {
         await page.evaluate(`document.documentElement.dir='${dir}'`);
         for (const index of [0, 4, 8]) {
@@ -109,6 +118,34 @@ await withChromiumPage(async (page) => {
         assert.equal(await layout(), width <= 768 ? 'lyrelabs-mobile' : 'lyrelabs-desktop');
         assert.equal(await page.evaluate('document.documentElement.dataset.theme'), 'protanopia');
         if (width <= 768) assert.ok(await fit());
+    }
+    await page.evaluate(`document.querySelector('main').outerHTML =
+        '<main class="workspace-scroll catalogue-main"><div class="catalogue-content">' +
+        '<header class="workspace-bar">All projects</header><div class="panel catalogue-panel">' +
+        '<div class="catalogue-toolbar"><input><select><option>All groups</option></select></div>' +
+        '<div class="catalogue-list-heading"><label class="check-control">1 selected</label></div>' +
+        '<div class="catalogue-list-scroll"><div class="project-card">Project</div></div>' +
+        '</div></div></main>'`);
+    for (const [width, height] of [
+        [320, 568],
+        [700, 330],
+        [412, 700],
+        [1200, 820],
+    ]) {
+        await page.viewport(width, height);
+        await paint();
+        assert.ok(
+            await page.evaluate(`(() => {
+            const list = document.querySelector('.catalogue-list-scroll');
+            const card = list.firstElementChild;
+            card.scrollIntoView({block:'nearest'});
+            const rect = card.getBoundingClientRect();
+            return list.clientHeight > 0 && rect.top >= 0 &&
+                rect.bottom <= document.querySelector('.workspace-main').getBoundingClientRect().bottom &&
+                document.documentElement.scrollHeight === innerHeight;
+        })()`),
+            `Project list clipped at ${width} × ${height}`,
+        );
     }
     await page.evaluate("applyLayout('lyrelabs-compact');true");
     await page.viewport(1200, 840);
