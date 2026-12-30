@@ -245,6 +245,11 @@ test('PDF filters keep identity channels and do not change the source transfer f
     assert.equal(filterFactory.addFilter(single), single);
 });
 
+function rectangle(ops, operation, x, y, w, h) {
+    const path = new Float32Array([0, x, y, 1, x + w, y, 1, x + w, y + h, 1, x, y + h, 4]);
+    return [ops.constructPath, [operation, [path], new Float32Array([x, y, x + w, y + h])]];
+}
+
 test('PDF display-list revisions repaint moved, deleted and recoloured paths and reject unknown operations', async () => {
     const { pageMarks, changedRegions } = await import('../../../app/src/document/pdf-damage.js');
     const { OPS: ops, Util } = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -270,8 +275,7 @@ test('PDF display-list revisions repaint moved, deleted and recoloured paths and
         );
     const box = (x, colour) => [
         [ops.setFillRGBColor, colour],
-        [ops.constructPath, [[ops.rectangle], [x, 20, 10, 10], [x, 20, x + 10, 30]]],
-        [ops.fill, null],
+        rectangle(ops, ops.fill, x, 20, 10, 10),
     ];
     const red = [255, 0, 0],
         blue = [0, 0, 255];
@@ -296,17 +300,18 @@ test('PDF display-list revisions repaint moved, deleted and recoloured paths and
     assert.equal(await list([ops.clip, null]), undefined);
     assert.equal(await list([999, null]), undefined);
     assert.equal(await list([ops.setGState, [[['SMask', true]]]]), undefined);
-    const stroked = await list([ops.setLineWidth, [4]], [ops.setMiterLimit, [2]], box(10, red)[1], [
-        ops.stroke,
-        null,
-    ]);
+    const stroked = await list(
+        [ops.setLineWidth, [4]],
+        [ops.setMiterLimit, [2]],
+        rectangle(ops, ops.stroke, 10, 20, 10, 10),
+    );
     assert.deepEqual(stroked[0].bounds, [4, 14, 26, 36]);
     const text = () =>
         list(
             [ops.transform, [1, 0, 0, -1, 0, 200]],
             [ops.beginText, null],
             [ops.setFont, ['F1', 10]],
-            [ops.setTextMatrix, [0, 1, -1, 0, 100, 100]],
+            [ops.setTextMatrix, [new Float32Array([0, 1, -1, 0, 100, 100])]],
             [ops.setHScale, [-50]],
             [ops.showText, [[{ width: 400, fontChar: 'A', isInFont: true }]]],
             [ops.endText, null],
@@ -315,10 +320,7 @@ test('PDF display-list revisions repaint moved, deleted and recoloured paths and
     assert.deepEqual(rotated[0].bounds, [88, 97, 104, 108]);
     font = { ...font, data: new Uint8Array([4, 5, 6]) };
     assert.notEqual(rotated[0].key, (await text())[0].key);
-    const shifted = await list([ops.transform, [1, 0, 0, 1, 15, 30]], box(10, blue)[1], [
-        ops.fill,
-        null,
-    ]);
+    const shifted = await list([ops.transform, [1, 0, 0, 1, 15, 30]], ...box(10, blue));
     assert.deepEqual(shifted[0].bounds, [23, 48, 37, 62]);
     font.fontMatrix = [0.001, 0.001, 0, 0.001, 0, 0];
     assert.equal(await text(), undefined);
@@ -339,9 +341,8 @@ test('PDF display-list revisions repaint moved, deleted and recoloured paths and
                     [0, 0, 100, 50],
                 ],
             ],
-            box(10, blue)[1],
             [ops.eoClip, null],
-            [ops.endPath, null],
+            rectangle(ops, ops.endPath, 10, 20, 10, 10),
             [
                 ops.setGState,
                 [
@@ -351,33 +352,27 @@ test('PDF display-list revisions repaint moved, deleted and recoloured paths and
                     ],
                 ],
             ],
-            [ops.constructPath, [[ops.rectangle], [0, 0, 200, 100]]],
-            [ops.fillStroke, null],
+            rectangle(ops, ops.fillStroke, 0, 0, 200, 100),
             [ops.paintFormXObjectEnd, null],
             [ops.endGroup, null],
         );
     assert.deepEqual(diff(await form(0.7), await form(0.7)), []);
     assert.deepEqual(diff(await form(0.7), await form(0.4)), [[28, 28, 24, 14]]);
-    const curve = await list(
+    const curve = await list([
+        ops.constructPath,
         [
-            ops.constructPath,
-            [
-                [ops.moveTo, ops.curveTo],
-                [10, 20, 30, 80, 45, 90, 50, 35],
-                [10, 20, 50, 35],
-            ],
+            ops.fill,
+            [new Float32Array([0, 10, 20, 2, 30, 80, 45, 90, 50, 35])],
+            new Float32Array([10, 20, 50, 70]),
         ],
-        [ops.fill, null],
-    );
+    ]);
     assert.deepEqual(curve[0].bounds, [8, 18, 52, 92]);
     assert.equal(await list([ops.shadingFill, ['pattern']]), undefined);
     const shaded = () =>
-        list(
-            box(10, red)[1],
-            [ops.clip, null],
-            [ops.endPath, null],
-            [ops.shadingFill, ['pattern']],
-        );
+        list([ops.clip, null], rectangle(ops, ops.endPath, 10, 20, 10, 10), [
+            ops.shadingFill,
+            ['pattern'],
+        ]);
     assert.deepEqual(diff(await shaded(), await shaded()), [[8, 18, 14, 14]]);
     const masked = () =>
         list(
@@ -460,11 +455,7 @@ test('fractional-scale PDF tiles publish together, keep widget appearances on ca
                     OPS.setFillRGBColor,
                     y === 500 || colour === 'red' ? [255, 0, 0] : [0, 0, 255],
                 ]);
-                records.push([
-                    OPS.constructPath,
-                    [[OPS.rectangle], [50, y, 20, 30], [50, y, 70, y + 30]],
-                ]);
-                records.push([OPS.fill, null]);
+                records.push(rectangle(OPS, OPS.fill, 50, y, 20, 30));
             }
             return {
                 fnArray: records.map(([id]) => id),
@@ -486,7 +477,7 @@ test('fractional-scale PDF tiles publish together, keep widget appearances on ca
     };
     const pdf = new PdfSource(
         { OPS, Util, AnnotationMode },
-        { numPages: 1, getPage: async () => sheet, destroy: async () => {} },
+        { numPages: 1, getPage: async () => sheet, loadingTask: { async destroy() {} } },
     );
     const render = (signal) =>
         pdf.render(target, 1, { retain: true, extractText: false, layers, signal });
@@ -578,7 +569,7 @@ test('PDF preview keeps the previous static raster, discards old pages and cance
                     },
                 };
             },
-            async destroy() {},
+            loadingTask: { async destroy() {} },
         },
     );
     const render = (page, options = {}) =>
@@ -636,7 +627,7 @@ test('PDF source publishes page identity and pixels together and discards stale 
                     },
                 };
             },
-            async destroy() {},
+            loadingTask: { async destroy() {} },
         },
     );
     try {
@@ -816,7 +807,7 @@ test('PDF zoom changes raster density without changing the logical size or reusi
                     },
                 };
             },
-            async destroy() {},
+            loadingTask: { async destroy() {} },
         },
     );
     const base = { width: 1224, height: 1584 };
