@@ -264,7 +264,14 @@ for (const id of selected) {
                     'build', '--config', join(docs, 'docusaurus.home.ts'), '--out-dir', 'build-home',
                 ], {
                     cwd: docs,
-                    env: { ...env, LYRELABS_SITE_APPS: JSON.stringify(apps) },
+                    env: {
+                        ...env,
+                        LYRELABS_SITE_APPS: JSON.stringify(apps),
+                        LYRELABS_SITE_SPLASH: config.branding.splash
+                            ? readFileSync(resolve(root, config.branding.splash), 'utf8')
+                            : '',
+                        LYRELABS_EXAMPLES_ROOT: resolve(host, catalogue.examples.localOverride),
+                    },
                     stdio: 'inherit',
                 });
                 for (const entry of ['index.html', 'assets', 'sitemap.xml'])
