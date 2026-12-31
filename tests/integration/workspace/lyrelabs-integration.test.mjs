@@ -109,6 +109,7 @@ test('shared workspace persists navigation and theme without replacing saved att
     globalThis.document = {
         documentElement: {
             dataset: {},
+            querySelector: () => null,
             classList: { toggle: (key, value) => (value ? classes.add(key) : classes.delete(key)) },
         },
     };

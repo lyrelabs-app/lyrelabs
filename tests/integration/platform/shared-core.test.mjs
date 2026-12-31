@@ -13,6 +13,7 @@ function resolver(project) {
     let onResolve;
     sharedCorePlugin(project).setup({
         initialOptions: {},
+        onLoad() {},
         onResolve(options, callback) {
             onResolve = (args) => (options.filter.test(args.path) ? callback(args) : undefined);
         },

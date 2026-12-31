@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { contentPages as templateStartPages } from '../../../app/src/workspace/pages.js';
 import {
     parseProjectCatalogue,
     projectExecution,
     templateStartPage,
-} from '../../../src/projects/template-catalogue.ts';
+} from '../../../app/src/projects/template-catalogue.js';
+import { contentPages as templateStartPages } from '../../../app/src/workspace/pages.js';
 import {
     liveIntentKey,
     readLiveIntent,

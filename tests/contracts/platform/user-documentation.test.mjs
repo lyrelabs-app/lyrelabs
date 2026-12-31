@@ -83,10 +83,24 @@ test('published catalogue represents only valid, configured media assets', async
             clip.id,
         );
         const ready = Boolean(catalogue.walkthroughs[clip.id]);
-        const video = existsSync(join(siteDir, 'static/media/walkthroughs', `${clip.id}.webm`));
-        const poster = existsSync(join(siteDir, 'static/media/walkthroughs', `${clip.id}.png`));
-        assert.equal(video, poster, clip.id);
-        assert.equal(ready, video && poster, clip.id);
+        const paths = [
+            '',
+            ...captureThemes.flatMap((theme) =>
+                captureLanguages.map((locale) => join('variants', theme, locale)),
+            ),
+        ];
+        const available = paths.filter((variant) => {
+            const base = join(siteDir, 'static/media/walkthroughs', variant, clip.id);
+            const video = existsSync(base + '.webm');
+            assert.equal(video, existsSync(base + '.png'), base);
+            return video;
+        });
+        assert.equal(ready, available.length > 0, clip.id);
+        if (ready) {
+            const { src, poster } = catalogue.walkthroughs[clip.id];
+            assert.ok(existsSync(join(siteDir, 'static', src)), src);
+            assert.ok(existsSync(join(siteDir, 'static', poster)), poster);
+        }
     }
 });
 
@@ -185,7 +199,10 @@ test('example capture resolution shares the exact documentation recipe, not a sc
             assert.ok(example.width && example.height && example.quality);
             assert.ok(example.fps === undefined || Number.isInteger(example.fps));
             if (!clip.scenario) continue;
-            assert.ok(example.actions.every((action) => !action.framing), clip.path);
+            assert.ok(
+                example.actions.every((action) => !action.framing),
+                clip.path,
+            );
             const matched = docs.filter((doc) => sameCapture(doc, example));
             // A screenshot scenario may have its own example video without a guide video.
             if (!docs.some((doc) => doc.scenario === clip.scenario)) {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { projectCategoryIcon } from '../../../src/projects/template-catalogue.ts';
+import { projectCategoryIcon } from '../../../app/src/projects/template-catalogue.js';
 import { iconGlyphs } from '../../../src/workspace/icon-glyphs.ts';
 
 const read = (p) => readFileSync(p, 'utf8');

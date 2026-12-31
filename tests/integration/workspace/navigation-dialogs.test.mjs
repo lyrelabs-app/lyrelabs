@@ -141,7 +141,13 @@ test('application uses one modal and menu implementation, with no native confirm
             /(?<![\w.])(?:window\.|globalThis\.)?(?:confirm|alert|prompt)\s*\(/,
             file,
         );
-        if (file !== 'src/components/common/Modal.tsx')
+        // A timed study can present a participant dialog inside its own task.
+        if (file.endsWith('/lyrelabs.simulation/temporal-form-surface.ts')) {
+            assert.match(
+                source,
+                /notice\.isConnected && !mode\.signal\?\.aborted\) notice\.showModal/,
+            );
+        } else if (file !== 'src/components/common/Modal.tsx')
             assert.doesNotMatch(source, /<dialog\b|\.showModal\s*\(/, file);
         if (file !== 'src/components/common/ToolbarMenu.tsx')
             assert.doesNotMatch(

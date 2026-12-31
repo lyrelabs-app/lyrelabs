@@ -47,7 +47,9 @@ test('compatibility suites cover the installed import types with pinned sources 
             for (const source of item.files) {
                 const url = new URL(source.url);
                 assert.equal(url.protocol, 'https:');
-                assert.match(url.pathname, /\/[0-9a-f]{40}\//);
+                // Publisher PDFs use stable filenames and the same content digest check.
+                if (!['work2bewell.org', 'www.incharge.org'].includes(url.hostname))
+                    assert.match(url.pathname, /\/[0-9a-f]{40}\//);
                 assert.match(source.sha256, /^[0-9a-f]{64}$/);
                 assert.equal(
                     decodeURIComponent(url.pathname.split('/').at(-1)),

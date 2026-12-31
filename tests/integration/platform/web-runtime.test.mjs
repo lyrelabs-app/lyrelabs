@@ -10,6 +10,13 @@ import vm from 'node:vm';
 
 import { workerSource } from '../../../scripts/build/service-worker.mjs';
 
+async function stopServer(child) {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = new Promise((resolve) => child.once('exit', resolve));
+    child.kill();
+    await exited;
+}
+
 async function fixture() {
     const dir = await mkdtemp(join(tmpdir(), 'lyrelabs-web-'));
     await mkdir(join(dir, 'app'), { recursive: true });
@@ -19,6 +26,10 @@ async function fixture() {
     await cp(
         new URL('../../../src/settings/airgap.ts', import.meta.url),
         join(dir, 'src/settings/airgap.ts'),
+    );
+    await cp(
+        new URL('../../../src/data/resource-limits.ts', import.meta.url),
+        join(dir, 'src/data/resource-limits.ts'),
     );
     await symlink(
         new URL('../../../node_modules/', import.meta.url),
@@ -165,8 +176,7 @@ test('production web build keeps shared page modules and serves them without 404
             assert.match(response.headers.get('content-type'), /javascript/);
         }
     } finally {
-        child.kill();
-        await new Promise((resolve) => child.once('exit', resolve));
+        await stopServer(child);
         await rm(dir, { recursive: true, force: true });
     }
 });
@@ -200,8 +210,7 @@ test('preview serves static assets, media ranges and only allowlisted model down
         );
         assert.equal((await fetch(url, { method: 'POST' })).status, 405);
     } finally {
-        child.kill();
-        await new Promise((resolve) => child.once('exit', resolve));
+        await stopServer(child);
         await rm(dir, { recursive: true, force: true });
     }
 });
@@ -219,6 +228,9 @@ test('offline worker serves cached shell and byte ranges without caching service
                     stores.set(name, {
                         async put(key, value) {
                             entries.set(key, value);
+                        },
+                        async keys() {
+                            return Array.from(entries.keys(), (url) => ({ url }));
                         },
                         async match(key) {
                             return entries.get(key)?.clone();
@@ -314,6 +326,9 @@ test('offline cache 404 and put rejection do not abort installation or online st
                                 'NetworkError',
                             );
                         entries.set(key, value);
+                    },
+                    async keys() {
+                        return Array.from(entries.keys(), (url) => ({ url }));
                     },
                     async match(key) {
                         return entries.get(key)?.clone();
@@ -453,8 +468,7 @@ test('development server retires old production worker without touching user dat
         assert.deepEqual(removed, [`lyrelabs-static:${scope}:old`, `lyrelabs-static:${scope}:old`]);
         assert.equal(events.fetch, undefined);
     } finally {
-        child.kill();
-        await new Promise((resolve) => child.once('exit', resolve));
+        await stopServer(child);
         await rm(dir, { recursive: true, force: true });
     }
 });
@@ -491,6 +505,9 @@ test('optional renderer modules are not precached, are cached on first use and r
             return {
                 async put(key, value) {
                     entries.set(key, value);
+                },
+                async keys() {
+                    return Array.from(entries.keys(), (url) => ({ url }));
                 },
                 async match(key) {
                     return entries.get(key)?.clone();

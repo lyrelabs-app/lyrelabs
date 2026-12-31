@@ -104,7 +104,9 @@ test('shared configuration owns property persistence even with a renderer attach
     const current = () => readConfig(store, 'properties').recipeProperties[recipe];
     const store = storage();
     globalThis.localStorage = store;
-    globalThis.document = { documentElement: { dataset: {}, classList: { toggle() {} } } };
+    globalThis.document = {
+        documentElement: { dataset: {}, querySelector: () => null, classList: { toggle() {} } },
+    };
     writeConfig(store, 'properties', {
         page: 'explore',
         ...props({ zoom: 2, sessionId: 'saved' }),

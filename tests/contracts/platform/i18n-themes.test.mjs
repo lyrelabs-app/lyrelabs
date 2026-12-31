@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { currentLocale, installTranslations, t } from '../../../app/src/i18n.js';
+import { appConfig } from '../../../src/app-config.ts';
 import {
     applyTheme,
     isLightTheme,
@@ -49,7 +50,7 @@ test('All scheme IDs are unique, valid, reversible pairs and preserve the light 
         assert.equal(root.classList.light, theme.light);
     }
     assert(!isTheme('invalid'));
-    assert.equal(themeDefinition('invalid').id, 'dark');
+    assert.equal(themeDefinition('invalid').id, appConfig.defaultTheme.palette);
 });
 
 test('named interpolation and language-aware plural keys coexist with positional keys', () => {

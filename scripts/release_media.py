@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = 'lyrelabs.github.io'
@@ -17,7 +18,7 @@ REPOSITORY = 'lyrelabs-app/lyrelabs'
 TAG = os.environ.get('LYRELABS_MEDIA_TAG') or 'v' + json.loads((ROOT / 'lyrelabs/package.json').read_text())['version']
 # Keep uploads resumable on connections with a limited upstream rate.
 PART_SIZE = 384 * 1024 ** 2
-ASSET = re.compile(r'([a-z][\w-]*)-(guides|projects)-(\d{3})\.zip')
+ASSET = re.compile(r'([a-z][\w-]*)-(guides|projects)-(patch-)?(\d{3})\.zip')
 
 
 def digest(path):
@@ -83,7 +84,8 @@ def pack(root, archive, paths):
         raise ValueError(f'{archive.name} exceeds the GitHub release asset limit')
 
 
-def restore(root, archive, app, kind):
+def restore(root, archive, app, kind, newer=()):
+    members = set()
     with zipfile.ZipFile(archive) as bundle:
         for item in bundle.infolist():
             path = Path(item.filename)
@@ -91,6 +93,11 @@ def restore(root, archive, app, kind):
             if (path.is_absolute() or '..' in path.parts or target.resolve() != target
                     or item.compress_type != zipfile.ZIP_STORED or not allowed(path, app, kind)):
                 raise ValueError(f'Unexpected release member {path}')
+            if path in members:
+                raise ValueError(f'Duplicate release member {path}')
+            members.add(path)
+            if path in newer:
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=target.parent) as temp:
                 staged = Path(temp) / 'file'
@@ -101,6 +108,7 @@ def restore(root, archive, app, kind):
                         raise ValueError(f'Local capture differs from release: {target}')
                 else:
                     os.replace(staged, target)
+    return members
 
 
 def gh(*args):
@@ -134,25 +142,79 @@ def publish(apps, temp, api):
         raise ValueError('No generated media found')
     if api:
         actual = release_assets(api)
-        if {k: v for k, v in actual.items() if ASSET.fullmatch(k)} != expected:
+        base = {name: checksum for name, checksum in actual.items()
+                if ASSET.fullmatch(name) and '-patch-' not in name}
+        if base != expected:
             raise ValueError('Release assets differ from the local capture set')
+
+
+def publish_changes(apps, temp, api, files):
+    """Append selected files without replacing any existing release asset."""
+    groups = defaultdict(set)
+    for filename in files:
+        source = Path(os.path.abspath(filename))
+        path = source.relative_to(ROOT)
+        if not source.is_file() or source.resolve() != source:
+            raise ValueError(f'Expected a captured file: {source}')
+        matches = [(app, kind) for app in apps for kind in ('guides', 'projects')
+                   if allowed(path, app, kind)]
+        if len(matches) != 1:
+            raise ValueError(f'Unexpected capture path {path}')
+        app, kind = matches[0]
+        batch = groups[app, kind]
+        batch.add(path)
+        if kind == 'projects':
+            archive = path.with_suffix('').with_suffix('') if path.suffix == '.json' else path
+            batch.update((archive, archive.with_suffix('.zip.publication.json')))
+    existing = release_assets(api) if api else {}
+    for (app, kind), paths in sorted(groups.items()):
+        prefix = f'{app}-{kind}-'
+        if api and prefix + '001.zip' not in existing:
+            raise ValueError(f'Missing base release for {app} {kind}')
+        previous = max((name for name in existing
+                        if name.startswith(prefix + 'patch-') and ASSET.fullmatch(name)), default='')
+        number = int(ASSET.fullmatch(previous)[4]) + 1 if previous else 1
+        if number > 999:
+            raise ValueError('Start a new base release before adding more patches')
+        name = f'{prefix}patch-{number:03}.zip'
+        archive = temp / name
+        for path in paths:
+            if (ROOT / path).resolve() != ROOT / path:
+                raise ValueError(f'Unexpected link {path}')
+        pack(ROOT, archive, sorted(paths))
+        checksum = digest(archive)
+        if previous and existing[previous] == checksum:
+            print(previous, 'unchanged')
+            continue
+        print(name, len(paths), 'files', archive.stat().st_size, 'bytes', flush=True)
+        if api:
+            gh('release', 'upload', TAG, str(archive), '--repo', REPOSITORY)
+            if release_assets(api).get(name) != checksum:
+                raise ValueError(f'Checksum mismatch for {name}')
+        archive.unlink()
 
 
 def download(apps, temp, api):
     assets = release_assets(api)
     found = set()
-    for name, checksum in sorted(assets.items()):
+    # Load newer captures first. Skip only superseded archive members, never
+    # overwrite a file that differs from the user's local capture.
+    newer = defaultdict(set)
+    for name, checksum in sorted(assets.items(), reverse=True):
         match = ASSET.fullmatch(name)
         if not match or match[1] not in apps:
             continue
-        app, kind, _ = match.groups()
+        app, kind, patch, _ = match.groups()
         print('Restoring', name, flush=True)
         gh('release', 'download', TAG, '--repo', REPOSITORY, '--pattern', name, '--dir', str(temp))
         archive = temp / name
         if digest(archive) != checksum:
             raise ValueError(f'Checksum mismatch for {name}')
-        restore(ROOT, archive, app, kind)
-        found.add(app)
+        members = restore(ROOT, archive, app, kind, newer[app, kind])
+        if patch:
+            newer[app, kind].update(members)
+        else:
+            found.add(app)
         archive.unlink()
     if apps - found:
         raise ValueError('Missing release media for ' + ', '.join(sorted(apps - found)))
@@ -163,7 +225,11 @@ def main():
     parser.add_argument('command', choices=('publish', 'restore'))
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--app', action='append')
+    parser.add_argument('--patch', nargs='+', metavar='FILE',
+                        help='Upload only the listed captures to an existing media release')
     args = parser.parse_args()
+    if args.patch and args.command != 'publish':
+        parser.error('Use --patch with publish')
     apps = set(subprocess.check_output(['node', 'scripts/apps.mjs', 'capture:all', '--list-apps'],
                                        cwd=ROOT / 'lyrelabs', text=True).splitlines())
     if args.app and (args.command != 'restore' or set(args.app) - apps):
@@ -173,11 +239,15 @@ def main():
         if args.dry_run:
             if args.command != 'publish':
                 parser.error('Use --dry-run with publish')
+            if args.patch:
+                return publish_changes(apps, temp, None, args.patch)
             return publish(sorted(apps), temp, None)
         info = json.loads(gh('release', 'view', TAG, '--repo', REPOSITORY,
                              '--json', 'apiUrl,isDraft'))
         if args.command == 'restore':
             return download(set(args.app or apps), temp, info['apiUrl'])
+        if args.patch:
+            return publish_changes(apps, temp, info['apiUrl'], args.patch)
         if not info['isDraft']:
             raise ValueError('Upload media to a draft release before publishing it')
         publish(sorted(apps), temp, info['apiUrl'])
