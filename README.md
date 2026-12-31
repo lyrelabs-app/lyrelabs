@@ -23,6 +23,8 @@ npm run build:full:apps
 npm run preview:apps
 ```
 
+On Windows, use a short checkout path and run the same commands from PowerShell. The installer also accepts `pnpm run install:apps` and `yarn run install:apps` with Yarn Classic. Use the same package manager for the build and preview steps.
+
 The installer uses the release tag matching this application, checks existing revisions and installs the workspace and documentation dependencies. It leaves existing source files alone. For a pinned contributor checkout, see [the submodule workspace](https://github.com/lyrelabs-app/lyrelabs-monorepo).
 
 ## Run the workbench

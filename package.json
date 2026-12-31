@@ -127,8 +127,8 @@
         "install:apps": "node scripts/install-apps.mjs",
         "capture:readme:apps": "node scripts/apps.mjs capture:readme",
         "publish:media": "node scripts/publish.mjs media",
-        "publish:release": "python3 scripts/release_media.py publish",
-        "restore:media": "python3 scripts/release_media.py restore",
+        "publish:release": "node scripts/python.mjs scripts/release_media.py publish",
+        "restore:media": "node scripts/python.mjs scripts/release_media.py restore",
         "measure:site": "node scripts/publish.mjs measure",
         "publish:pages": "node scripts/publish.mjs pages",
         "publish:site": "node scripts/publish.mjs site"

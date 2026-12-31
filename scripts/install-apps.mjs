@@ -1,7 +1,7 @@
 // scripts/install-apps.mjs
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { repositories, version } from './site-repositories.mjs';
 
@@ -24,10 +24,14 @@ for (const name of names) {
         throw Error(name + ' is on a different revision. Use a separate directory for ' + target);
     }
 }
-const cli = process.env.npm_execpath;
-const npm = !cli || process.env.npm_config_user_agent?.startsWith('npm/');
+const cli =
+    process.env.npm_execpath ??
+    (process.platform === 'win32'
+        ? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
+        : undefined);
+const npm = !process.env.npm_execpath || process.env.npm_config_user_agent?.startsWith('npm/');
 for (const cwd of [root, resolve(root, '../lyrelabs.github.io')]) {
-    const args = [npm ? 'ci' : 'install'];
+    const args = npm ? ['ci'] : ['install', '--frozen-lockfile'];
     execFileSync(cli ? process.execPath : 'npm', cli ? [cli, ...args] : args, {
         cwd,
         stdio: 'inherit',
