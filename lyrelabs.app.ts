@@ -63,6 +63,7 @@ export default {
             fullAccount: true,
             demo: {
                 enabled: true,
+                seedTemplateId: 'field-laboratory',
             },
             guest: {
                 enabled: true,
