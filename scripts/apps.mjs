@@ -230,7 +230,11 @@ for (const id of selected) {
             run('build', ...(pass.includes('--web-only') ? ['--move-staging'] : []), ...pass);
             publish(join(cwd, 'dist/web'), join(target, id));
             const archives = join(cwd, 'dist/project-assets');
-            if (existsSync(archives)) cpSync(archives, join(host, 'dist/project-assets'), { recursive: true, force: false });
+            if (existsSync(archives))
+                cpSync(archives, join(host, 'dist/project-assets'), {
+                    recursive: true,
+                    force: false,
+                });
             for (const name of ['extension', 'packaging']) {
                 const dir = join(cwd, 'dist', name);
                 if (existsSync(dir)) publish(dir, join(host, 'dist/apps', id, name));
@@ -257,23 +261,41 @@ for (const id of selected) {
             publish(join(docs, 'build'), join(target, 'docs', id));
             if (root === host) {
                 const apps = [...profiles]
-                    .filter(([key, app]) => app.root !== host && existsSync(join(target, key, 'index.html')))
-                    .map(([id, { config: { title, tagline } }]) => ({ id, title, tagline }));
-                execFileSync(process.execPath, [
-                    join(docs, 'node_modules/@docusaurus/core/bin/docusaurus.mjs'),
-                    'build', '--config', join(docs, 'docusaurus.home.ts'), '--out-dir', 'build-home',
-                ], {
-                    cwd: docs,
-                    env: {
-                        ...env,
-                        LYRELABS_SITE_APPS: JSON.stringify(apps),
-                        LYRELABS_SITE_SPLASH: config.branding.splash
-                            ? readFileSync(resolve(root, config.branding.splash), 'utf8')
-                            : '',
-                        LYRELABS_EXAMPLES_ROOT: resolve(host, catalogue.examples.localOverride),
+                    .filter(
+                        ([key, app]) =>
+                            app.root !== host && existsSync(join(target, key, 'index.html')),
+                    )
+                    .map(
+                        ([
+                            id,
+                            {
+                                config: { title, tagline },
+                            },
+                        ]) => ({ id, title, tagline }),
+                    );
+                execFileSync(
+                    process.execPath,
+                    [
+                        join(docs, 'node_modules/@docusaurus/core/bin/docusaurus.mjs'),
+                        'build',
+                        '--config',
+                        join(docs, 'docusaurus.home.ts'),
+                        '--out-dir',
+                        'build-home',
+                    ],
+                    {
+                        cwd: docs,
+                        env: {
+                            ...env,
+                            LYRELABS_SITE_APPS: JSON.stringify(apps),
+                            LYRELABS_SITE_SPLASH: config.branding.splash
+                                ? readFileSync(resolve(root, config.branding.splash), 'utf8')
+                                : '',
+                            LYRELABS_EXAMPLES_ROOT: resolve(host, catalogue.examples.localOverride),
+                        },
+                        stdio: 'inherit',
                     },
-                    stdio: 'inherit',
-                });
+                );
                 for (const entry of ['index.html', 'assets', 'sitemap.xml'])
                     publish(join(docs, 'build-home', entry), join(target, entry));
             }

@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { appConfig } from '../../../app/src/app-config.js';
-
 import {
     parseConfig,
     readConfig,

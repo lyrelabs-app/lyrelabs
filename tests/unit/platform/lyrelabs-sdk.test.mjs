@@ -47,7 +47,10 @@ print(json.dumps(dict(events=events, history=metrics.history, artifact=metrics.a
             env: {
                 ...process.env,
                 PYTHONPATH: fileURLToPath(
-                    new URL('../../../packages/lyrelabs-sdk/lyrelabs-1.0.0-py3-none-any.whl', import.meta.url),
+                    new URL(
+                        '../../../packages/lyrelabs-sdk/lyrelabs-1.0.0-py3-none-any.whl',
+                        import.meta.url,
+                    ),
                 ),
             },
         },

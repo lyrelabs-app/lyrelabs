@@ -1,5 +1,6 @@
 // tests/browser/authoring/experiment-schedule.browser.mjs
 import assert from 'node:assert/strict';
+
 import { runAction, waitFor } from '../../../scripts/capture/actions.mjs';
 import { withCapturePage } from '../../../scripts/capture/browser.mjs';
 import { setupWorkspace, withWorkspaceServer } from '../../../scripts/capture/workspace.mjs';

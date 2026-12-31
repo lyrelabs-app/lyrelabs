@@ -1837,10 +1837,19 @@ test('a terminal retained runtime failure is reported once instead of being over
 
 test('a returned recording keeps packet timing, raw samples and settings and rejects incomplete data', async () => {
     const store = memoryStore();
-    const journal = await RecordingJournal.open(store, [
-        ...defs,
-        { id: 'events', name: 'Controls', kind: 'packets', mime: 'application/x-lyrelabs-stream' },
-    ], assert.fail);
+    const journal = await RecordingJournal.open(
+        store,
+        [
+            ...defs,
+            {
+                id: 'events',
+                name: 'Controls',
+                kind: 'packets',
+                mime: 'application/x-lyrelabs-stream',
+            },
+        ],
+        assert.fail,
+    );
     journal.enqueue('sound', text('speech'), 0, 150);
     journal.enqueue('events', text('first'), 30, 30);
     journal.enqueue('events', text('second'), 120, 120);
@@ -1853,7 +1862,9 @@ test('a returned recording keeps packet timing, raw samples and settings and rej
     const event = await target.read(saved.id, 'events', 1);
     assert.equal(event.startMs, 120);
     assert.equal(await event.blob.text(), 'second');
-    await assert.rejects(importRecording(target, blob.slice(0, -1), 'other', 'Experiment', 'digest'));
+    await assert.rejects(
+        importRecording(target, blob.slice(0, -1), 'other', 'Experiment', 'digest'),
+    );
     assert.equal((await target.list()).length, 1);
     (await store.read(original.id, 'events', 1)).blob = text('corrupt');
     await assert.rejects(packRecording(store, original), /corrupt chunk/);

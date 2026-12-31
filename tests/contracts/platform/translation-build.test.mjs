@@ -110,7 +110,11 @@ test('the workbench stages complete merged catalogues and the translator templat
         for (const { path } of sources) {
             const scope = baseEnglish(read(join(path, 'en.json')));
             const messages = read(join(path, locale + '.json'));
-            assert.deepEqual(Object.keys(messages).sort(), Object.keys(localeTemplate(scope, locale)).sort(), path);
+            assert.deepEqual(
+                Object.keys(messages).sort(),
+                Object.keys(localeTemplate(scope, locale)).sort(),
+                path,
+            );
         }
         assert.deepEqual(report[locale].fallback, []);
     }
@@ -123,7 +127,10 @@ test('the workbench stages complete merged catalogues and the translator templat
             ...read(join(provider.path, 'en.json')),
         });
         const messages = read(join(provider.path, locale + '.json'));
-        assert.deepEqual(Object.keys(messages).sort(), Object.keys(localeTemplate(scope, locale)).sort());
+        assert.deepEqual(
+            Object.keys(messages).sort(),
+            Object.keys(localeTemplate(scope, locale)).sort(),
+        );
         assert.ok(report[locale].fallback.includes('Add constraint'));
         const merged = read('translations/' + locale + '.json');
         for (const key of report[locale].fallback) {
