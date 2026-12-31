@@ -113,7 +113,9 @@ For private components, set `LYRELABS_DEPLOY_KEYS` to a JSON object mapping each
 
 Set `siteUrl` in each application's `lyrelabs.app.ts` to the public origin. Use `--origin` on the suite build commands to override it for a deployment. The combined profile inherits `airgap.allowedDomains` from its installed packs. Set `inheritPacks` to `false` and use an empty list for cache-only access.
 
-The site root contains `404.html`, `favicon.ico`, `.well-known/security.txt`, the IndexNow verification file and the blog. Keep the hidden directories when copying a build. GitHub Pages uses the root error page automatically. For an nginx deployment, add the following directive to the site’s `server` block.
+The site root contains `404.html`, `favicon.ico`, `.well-known/security.txt`, the IndexNow verification file and the blog. Keep the hidden directories when copying a build. GitHub Pages uses the root error page automatically. The production host serves this same directory with Caddy on loopback. nginx terminates TLS and forwards requests to Caddy. Keep the static root unchanged when updating the host so that the publishing job can reuse existing assets.
+
+For a standalone nginx deployment, add the following directive to the site’s server block.
 
 ```nginx
 error_page 404 /404.html;

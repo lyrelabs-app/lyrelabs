@@ -13,6 +13,15 @@ export default {
     id: 'lyrelabs',
     title: 'LyreLabs',
     tagline: 'Local-first scientific research workspace',
+    ide: {
+        fileViewers: {
+            svg: 'image',
+            tikz: 'tikz',
+            bib: 'bibtex',
+            drawio: 'drawio',
+            md: 'markdown',
+        },
+    },
     defaultPage: 'explore',
     enabledPlugins: '*',
     defaultTheme: {
@@ -69,6 +78,7 @@ export default {
             demo: {
                 enabled: true,
                 seedTemplateId: 'field-laboratory',
+                initialViews: { ide: { project: 'solar-notebook', path: 'observations.ipynb' } },
             },
             guest: {
                 enabled: true,
