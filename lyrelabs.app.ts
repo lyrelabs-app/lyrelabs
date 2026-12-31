@@ -70,7 +70,7 @@ export default {
     },
     auth: {
         privacyPolicy: {
-            version: '2',
+            version: '3',
             requireConsentForGuest: true,
         },
         modes: {
@@ -78,7 +78,10 @@ export default {
             demo: {
                 enabled: true,
                 seedTemplateId: 'field-laboratory',
-                initialViews: { ide: { project: 'solar-notebook', path: 'observations.ipynb' } },
+                initialViews: {
+                    live: { startExploration: true },
+                    ide: { project: 'solar-notebook', path: 'observations.ipynb' },
+                },
             },
             guest: {
                 enabled: true,
