@@ -296,7 +296,14 @@ for (const id of selected) {
                         stdio: 'inherit',
                     },
                 );
-                for (const entry of ['index.html', 'assets', 'sitemap.xml'])
+                for (const entry of [
+                    'index.html',
+                    'assets',
+                    'sitemap.xml',
+                    '404.html',
+                    'blog',
+                    ...readdirSync(join(docs, 'public')),
+                ])
                     publish(join(docs, 'build-home', entry), join(target, entry));
             }
         } else throw Error('Unknown suite task');
