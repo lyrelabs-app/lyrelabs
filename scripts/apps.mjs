@@ -302,6 +302,7 @@ for (const id of selected) {
                     'sitemap.xml',
                     'robots.txt',
                     'contact',
+                    'privacy',
                     '404.html',
                     'blog',
                     ...readdirSync(join(docs, 'public')),
