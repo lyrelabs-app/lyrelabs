@@ -56,11 +56,24 @@ await withWorkspaceServer({ port: process.env.LYRELABS_TEST_PORT ?? '8871' }, (u
                 'circuit handoff',
             );
             await navigate('explore');
-            await click({ role: 'summary', within: { id: 'explore.datasets' } });
             const menu = '[data-walkthrough-target="explore.datasets"]';
-            assert.equal(await contains(menu, 'Browse datasets'), enabled, 'page link');
-            assert.equal(await contains(menu, 'Choose dataset sample'), true, 'local chooser');
-            await click({ role: 'summary', within: { id: 'explore.datasets' } });
+            await waitFor(page, { id: 'page.explore' });
+            if (enabled) {
+                await waitFor(page, {
+                    role: 'button',
+                    label: 'Choose dataset sample',
+                    within: menu,
+                });
+                await click({ role: 'summary', within: menu });
+                await waitFor(page, {
+                    role: 'button',
+                    message: 'Open datasets in Explore',
+                    within: menu,
+                });
+                await click({ role: 'summary', within: menu });
+            } else {
+                assert.equal(await has(menu), false, 'Dataset actions require the Datasets plugin');
+            }
         };
         await waitFor(page, { id: 'page.flows' });
         await runAction(page, {

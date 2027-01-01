@@ -25,8 +25,12 @@ await withWorkspaceServer({ port: '8088' }, async (url) => {
                 `);
                 assert.ok(overflow.length && overflow.every((width) => width <= 1));
             }
-            if (action.target?.message === 'View patterns') {
-                await waitFor(page, { selector: '.question-viewers > :nth-child(2)' });
+            if (action.target?.content === 'View patterns') {
+                for (const position of [1, 2])
+                    await waitFor(page, {
+                        selector: `.question-viewers > :nth-child(${position}) img`,
+                        ready: true,
+                    });
                 assert.equal(
                     await page.evaluate(
                         "document.querySelectorAll('.question-viewers > *').length",
@@ -34,7 +38,12 @@ await withWorkspaceServer({ port: '8088' }, async (url) => {
                     2,
                 );
             }
-            if (action.target?.message === 'Review answers')
+            if (action.target?.role === 'label')
+                await waitFor(page, {
+                    ...action.target,
+                    selector: 'label:has(input[type="radio"]:checked)',
+                });
+            if (action.target?.content === 'Review answers')
                 await waitFor(page, { selector: 'form dd', text: 'Annotations · 1' });
         }
         await waitFor(page, { selector: 'output', contains: 'Protocol saved in Sessions' });

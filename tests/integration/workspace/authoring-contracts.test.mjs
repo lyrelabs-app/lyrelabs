@@ -210,7 +210,7 @@ test('installed recipe node discovery uses inspector controls and resolved ports
             settings: { ...node.defaults },
         };
         const resolved = registry.resolve(instance);
-        if (!resolved || !resolved.validateSettings(instance.settings)) continue;
+        if (!resolved?.validateSettings(instance.settings)) continue;
         const result = describeNodeDefinition(registry, node.id, node.version, instance);
         assert.deepEqual(result.settingControls, nodeSettingControls(resolved, instance.settings));
         assert.deepEqual(result.inputs, resolved.inputs);

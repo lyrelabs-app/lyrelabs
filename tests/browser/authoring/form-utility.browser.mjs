@@ -115,7 +115,7 @@ await withWorkspaceServer({ port: '8098' }, async (url) => {
         await waitFor(page, { selector: 'dialog form[data-protocol-form="task"] .study-logo' });
         assert.equal(
             await page.evaluate(
-                "document.querySelector('dialog form > fieldset > div').style.gridColumn",
+                "getComputedStyle(document.querySelector('dialog form > fieldset > div')).gridColumn",
             ),
             '1 / span 23',
         );

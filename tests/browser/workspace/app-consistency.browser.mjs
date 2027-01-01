@@ -44,12 +44,15 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
         };
         await setupWorkspace(page, base, {
             project: 'photographic-inspection-starter',
+            stage: 'project',
             theme: process.env.LYRELABS_TEST_THEME || 'dark',
             language: process.env.LYRELABS_TEST_LANGUAGE || 'en',
             width: 1440,
             height: 900,
             deviceScaleFactor: 1,
         });
+        // This example opens its guide after the photographs have loaded.
+        await runAction(page, { op: 'click', target: { control: 'walkthrough.dismiss' } });
         await waitFor(page, { id: 'navigation.explore' });
         const report = [];
         const missing = [];
