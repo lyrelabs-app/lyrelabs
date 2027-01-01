@@ -106,7 +106,17 @@ test('offline cases fail on missing or corrupt files and on semantic errors afte
     };
     const checked = await checkCase(item, options);
     assert.equal(checked.bytes, bytes.length);
-    const pages = importPages([{ key: 'psychopy', title: suites.psychopy, rows: [checked] }]);
+    const record = { ...source, bytes: bytes.length, kind: 'psychopy-table', detail: '1 row' };
+    const sample = [
+        { ...record, ok: true },
+        { ...record, ok: true, partial: 'Section only' },
+        { ...record, ok: false, detail: 'Invalid column' },
+    ];
+    const pages = importPages([
+        { key: 'psychopy', title: suites.psychopy, rows: [checked], sample },
+    ]);
+    const summary = pages.get('import-compatibility.mdx');
+    assert.match(summary, /66\.7%.*Full or partial imports \(2\/3\)/);
     const experiments = pages.get('import-results/experiments.mdx');
     assert.match(experiments, /Checks by extension.*1 `\.csv`/);
     assert.match(experiments, /1 row/);
