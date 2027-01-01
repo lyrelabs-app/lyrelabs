@@ -52,7 +52,11 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
             deviceScaleFactor: 1,
         });
         // This example opens its guide after the photographs have loaded.
-        await runAction(page, { op: 'click', target: { control: 'walkthrough.dismiss' } });
+        await waitFor(page, { control: 'walkthrough.dismiss' });
+        await page.evaluate(
+            `document.querySelector('[data-capture-control="walkthrough.dismiss"]').click()`,
+        );
+        await wait(`!document.querySelector('[data-capture-control="walkthrough.dismiss"]')`);
         await waitFor(page, { id: 'navigation.explore' });
         const report = [];
         const missing = [];
@@ -71,6 +75,15 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
             const metrics = await page.evaluate(
                 `(() => {const p=document.querySelector('#${id}'),main=document.querySelector('.workspace-pages'),rect=e=>e.getBoundingClientRect();return {page:'${id}',bar:p.querySelector('.workspace-bar')?.getBoundingClientRect().height,verticalOverflow:main.scrollHeight-main.clientHeight,horizontalOverflow:main.scrollWidth-main.clientWidth,viewportBottom:rect(main).bottom,pageBottom:rect(p).bottom,headers:[...p.querySelectorAll('.panel-header,.flow-headbar,.environment-header,.dock-panel-header')].filter(e=>e.getClientRects().length).map(e=>({text:e.innerText,height:rect(e).height,font:getComputedStyle(e).fontSize}))};})()`,
             );
+            const footer = await page.evaluate(`(() => {
+                const bars = [...document.querySelectorAll('.workspace-status')].filter(bar=>bar.getClientRects().length);
+                const bar = bars[0];
+                return {count:bars.length,page:bar?.dataset.statusPage,messages:bar?.querySelectorAll(':scope > output').length,overflow:bar?.scrollWidth-bar?.clientWidth,connections:!!bar?.querySelector('.workspace-status-connections')};
+            })()`);
+            assert.equal(footer.count, 1, id);
+            assert.equal(footer.page, id);
+            assert(footer.messages <= 1 && footer.overflow <= 1, JSON.stringify({ id, footer }));
+            if (id !== 'ide') assert.equal(footer.connections, false, id);
             report.push(metrics);
             await writeFile(join(folder, `app-${id}.png`), await page.screenshot());
         }
