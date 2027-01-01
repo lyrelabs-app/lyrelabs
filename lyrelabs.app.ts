@@ -70,7 +70,7 @@ export default {
     },
     auth: {
         privacyPolicy: {
-            version: '3',
+            version: '1',
             requireConsentForGuest: true,
         },
         modes: {
