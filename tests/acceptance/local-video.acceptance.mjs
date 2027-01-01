@@ -3,6 +3,7 @@
 // Requires native FFmpeg and FFprobe. No uploads or fixture downloads.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -56,8 +57,8 @@ function reference(path) {
     const raw = decode(
         '-vf',
         filter,
-        '-vsync',
-        '0',
+        '-fps_mode',
+        'passthrough',
         '-frames:v',
         '2',
         '-threads',
@@ -98,6 +99,7 @@ for (const {
     if (!wanted.has(`${codec}:true`) && !wanted.has(`${codec}:false`)) continue;
     const { width: w, height: h, durationMs } = expected;
     if (durationMs < 950 || durationMs > 6500 || w * h > 500000) continue;
+    if (!existsSync(join(cache, file.sha256))) continue;
     const source = await loadSource(file, { cache, offline: true });
     const ref = reference(join(cache, file.sha256));
     if (!ref || !wanted.delete(`${codec}:${ref.audio}`)) continue;

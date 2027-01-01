@@ -6,7 +6,8 @@ import { join } from 'node:path';
 
 import { runAction, waitFor } from '../../../scripts/capture/actions.mjs';
 import { withCapturePage } from '../../../scripts/capture/browser.mjs';
-import { setupWorkspace, withWorkspaceServer } from '../../../scripts/capture/workspace.mjs';
+import { withWorkspaceServer } from '../../../scripts/capture/workspace.mjs';
+import { openGuidedProject } from '../../helpers/guided-project.mjs';
 
 const url = process.env.LAB_APP_URL;
 
@@ -42,21 +43,14 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
             }
             throw Error(`Condition not reached: ${expression}`);
         };
-        await setupWorkspace(page, base, {
+        await openGuidedProject(page, base, {
             project: 'photographic-inspection-starter',
-            stage: 'project',
             theme: process.env.LYRELABS_TEST_THEME || 'dark',
             language: process.env.LYRELABS_TEST_LANGUAGE || 'en',
             width: 1440,
             height: 900,
             deviceScaleFactor: 1,
         });
-        // This example opens its guide after the photographs have loaded.
-        await waitFor(page, { control: 'walkthrough.dismiss' });
-        await page.evaluate(
-            `document.querySelector('[data-capture-control="walkthrough.dismiss"]').click()`,
-        );
-        await wait(`!document.querySelector('[data-capture-control="walkthrough.dismiss"]')`);
         await waitFor(page, { id: 'navigation.explore' });
         const report = [];
         const missing = [];
