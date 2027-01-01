@@ -17,6 +17,8 @@ const { outputFiles } = await build({
         resolveDir: process.cwd(),
         loader: 'tsx',
         contents: `
+        import {CountedIcon} from './src/components/common/CountedIcon.tsx';
+        import {Icon} from './src/components/common/Icons.tsx';
         import {createRoot} from 'react-dom/client';
         import {useState, useRef, useSyncExternalStore} from 'react';
         import {applyAppearance, applyTheme, applyLayout, activeLayout, watchLayout, themes} from './src/settings/themes.ts';
@@ -35,13 +37,13 @@ const { outputFiles } = await build({
                     <div className="brand sidebar-brand"><button className="sidebar-toggle" onClick={toggle}>Menu</button></div>
                     <nav>{['Explore','Sessions','Datasets','Environments','Models','Evaluation','Flows','IDE','Plugins'].map(label =>
                         <button key={label} className={'nav'+(label===page?' active':'')} aria-current={label===page?'page':undefined} onClick={() => setPage(label)}>
-                            <svg className="app-icon"/><span>{label}</span><span className="nav-count">1</span>
+                            <CountedIcon icon="chat" count={label==='IDE'?127:0}/><span>{label}</span>
                         </button>)}</nav>
                     <div className="sidebar-utilities"><button>Theme</button></div>
                     <div className="sidebar-foot"><button>Browser storage</button></div>
                 </aside>
                 <div className="workspace-main">
-                    <header className="project-bar"><button className="project-back icon-button"><svg className="app-icon"/><span className="command-label">Projects</span></button><strong>Project</strong><button>Settings</button></header>
+                    <header className="project-bar"><button className="project-back icon-button"><Icon name="project-library"/><span className="command-label">Projects</span></button><strong>Project</strong>{[0,1,99,127].map(count=><button key={count} className="icon-button icon-only"><CountedIcon icon="bell" count={count}/></button>)}</header>
                     <main className="workspace-scroll workspace-pages"><section className="page"><div className="panel">{page}</div></section></main>
                 </div>
             </div>;
@@ -96,6 +98,17 @@ await withChromiumPage(async (page) => {
     await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
     await paint();
     assert.ok(await fit());
+    const badgeFailures = await page.evaluate(`themes.filter(({id})=>{
+        applyTheme(id);
+        const badges=[...document.querySelectorAll('.notification-count')];
+        return badges.map(b=>b.textContent).join(',')!=='99+,1,99,99+' || badges.some(b=>{
+            const button=b.closest('button').getBoundingClientRect(), r=b.getBoundingClientRect();
+            return r.width<r.height || r.top<button.top || r.bottom>button.bottom ||
+                r.left<button.left || r.right>button.right || b.scrollHeight>b.clientHeight ||
+                b.scrollWidth>b.clientWidth;
+        });
+    }).map(t=>t.id)`);
+    assert.deepEqual(badgeFailures, []);
     const errors = await page.evaluate(`themes.filter(({id, light}) => {
         applyTheme(id);
         const root = document.documentElement, css = getComputedStyle(root);

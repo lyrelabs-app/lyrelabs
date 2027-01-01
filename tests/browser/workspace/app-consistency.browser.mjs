@@ -76,6 +76,7 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
             })()`);
             assert.equal(footer.count, 1, id);
             assert.equal(footer.page, id);
+            assert(metrics.viewportBottom - metrics.pageBottom <= 4, `${id} footer gap`);
             assert(footer.messages <= 1 && footer.overflow <= 1, JSON.stringify({ id, footer }));
             if (id !== 'ide') assert.equal(footer.connections, false, id);
             if (id === 'chat') {
