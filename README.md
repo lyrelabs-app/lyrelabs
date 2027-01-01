@@ -2,7 +2,7 @@
 
 **Version 1.0.0** · [Install LyreLabs](https://github.com/lyrelabs-app/lyrelabs#install-all-applications)
 
-LyreLabs assembles nine domain packs on top of the shared workspace and Flow engine. This repository owns the full workbench profile, branding, and cross-pack integration tests.
+LyreLabs assembles nine domain packs on top of the shared workspace and Flow engine. This repository contains the full workbench profile, branding, and cross-pack integration tests.
 
 Inspect a recording in Explore, annotate an event and use the same session in an analysis Flow.
 

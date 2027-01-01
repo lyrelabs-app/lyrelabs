@@ -300,6 +300,8 @@ for (const id of selected) {
                     'index.html',
                     'assets',
                     'sitemap.xml',
+                    'robots.txt',
+                    'contact',
                     '404.html',
                     'blog',
                     ...readdirSync(join(docs, 'public')),
