@@ -84,6 +84,20 @@ await withWorkspaceServer({ url, port: process.env.LYRELABS_TEST_PORT ?? '8876' 
             assert.equal(footer.page, id);
             assert(footer.messages <= 1 && footer.overflow <= 1, JSON.stringify({ id, footer }));
             if (id !== 'ide') assert.equal(footer.connections, false, id);
+            if (id === 'chat') {
+                assert(
+                    await page.evaluate(`!!document.querySelector('#chat .plugin-pin-heading .segmented-control')
+                    && !!document.querySelector('.workspace-status .workspace-status-tools .icon-button')
+                    && !document.querySelector('#chat .project-conversation .chat-toolbar')`),
+                );
+            }
+            if (id === 'flows') {
+                assert(
+                    await page.evaluate(
+                        `!!document.querySelector('footer[data-status-page="flows"] .workspace-status-tools output[title]')`,
+                    ),
+                );
+            }
             report.push(metrics);
             await writeFile(join(folder, `app-${id}.png`), await page.screenshot());
         }
