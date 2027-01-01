@@ -122,7 +122,7 @@ try{
  const animations=await tools.preview();
  const sequences=animations.sequences([{fieldName:'anm7',id:'owner'},{fieldName:'7.1',id:'last'},{fieldName:'7.0',id:'first'},{fieldName:'9.0',id:'unrelated'}]);
  check(sequences.length===1&&sequences[0].frames.join(',')==='first,last','Widget frame order and ownership');
- const layers=animations.sequences([{fieldName:'anm8',id:'surface',actions:{PageVisible:['a8_fps=12;']}},{fieldName:'8.StepRight',id:'next'}],{p2:{name:'8.1'},unrelated:{name:'9.1'},p1:{name:'8.0'}});
+ const layers=animations.sequences([{fieldName:'anm8',id:'surface',actions:new Map([['PageVisible',['a8_fps=12;']]])},{fieldName:'8.StepRight',id:'next'}],{p2:{name:'8.1'},unrelated:{name:'9.1'},p1:{name:'8.0'}});
  check(layers.length===1&&layers[0].kind==='layer'&&layers[0].fps===12&&layers[0].frames.join(',')==='p1,p2','Optional content order and frame rate');
  const painted=[];let playback;
  const player=framePlayer(layers[0],async n=>painted.push(n),p=>playback=p,e=>{throw e});

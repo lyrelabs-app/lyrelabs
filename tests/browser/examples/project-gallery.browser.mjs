@@ -80,6 +80,7 @@ function load(path, deps = {}) {
     return module.exports;
 }
 const icons = load('src/components/common/Icons.tsx', {
+    '../../app-config.js': await import('../../../app/src/app-config.js'),
     '../../workspace/icon-glyphs.js': await import('../../../app/src/workspace/icon-glyphs.js'),
 });
 const css = await stylesheet('src/styles/global.css');
@@ -91,9 +92,10 @@ const entries = catalogue.parseProjectCatalogue(
 const orig = mocks.react.useState;
 let i = 0;
 mocks.react.useState = (initial) =>
-    ++i === 1 ? [entries, () => {}] : i === 8 ? [false, () => {}] : orig(initial);
+    ++i === 1 ? [entries, () => {}] : initial === true ? [false, () => {}] : orig(initial);
 mocks.react.useRef = () => ({ current: null });
 mocks.react.useEffect = () => {};
+mocks.react.useLayoutEffect = () => {};
 const { ProjectTemplateGallery } = load('src/components/project/ProjectTemplateGallery.tsx', {
     '../../config.js': { config: {} },
     '../../services/notifications.js': { notify: () => {} },
@@ -101,6 +103,7 @@ const { ProjectTemplateGallery } = load('src/components/project/ProjectTemplateG
     '../../projects/template-catalogue.js': catalogue,
     '../../settings/preferences.js': {},
     '../common/Icons.js': icons,
+    '../common/useGridPageSize.js': load('src/components/common/useGridPageSize.ts'),
     '../common/IconButton.js': {
         IconButton: ({ icon, label, children, disabled }) =>
             jsx('button', {
