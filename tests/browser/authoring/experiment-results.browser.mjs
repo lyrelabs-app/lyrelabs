@@ -32,11 +32,15 @@ await withWorkspaceServer({ port: '8194' }, async (url) => {
         off();
         await page.command('Fetch.disable');
         assert.equal(requests, 2);
-        await waitFor(page, { selector: '.protocol-intro', contains: 'ink colour' });
+        await waitFor(page, { selector: '.protocol-intro', contains: 'Press Play' });
         await click({ selector: '[data-walkthrough-target="explore.play"]' });
         await waitFor(page, {
             selector: 'form[data-protocol-form="participation"]',
             contains: 'voluntary',
+        });
+        await waitFor(page, {
+            selector: 'form[data-protocol-form="participation"]',
+            contains: 'ink colour',
         });
         await click({
             selector: 'form[data-protocol-form="participation"] input[type="checkbox"]',

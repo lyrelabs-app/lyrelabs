@@ -83,11 +83,11 @@ test('each project has illustrated instructions for a registered workspace contr
     const raw = JSON.parse(readFileSync(index, 'utf8'));
     const entries = parseProjectCatalogue(raw, base);
     for (const entry of entries) {
-        const { id, screenshots } = entry;
-        assert.ok(screenshots?.length >= 2, id);
-        assert.equal(new Set(screenshots.map((shot) => shot.path)).size, screenshots.length, id);
-        assert.ok(screenshots[0].target, id);
-        for (const { path, caption, target } of screenshots) {
+        const { id, media } = entry;
+        assert.ok(media?.length >= 2, id);
+        assert.equal(new Set(media.map((shot) => shot.path)).size, media.length, id);
+        assert.ok(media[0].target, id);
+        for (const { path, caption, target } of media) {
             assert.ok(path.startsWith(new URL('./', base).href) && caption.trim(), id);
             if (target) assert.ok(walkthroughTarget(target), `${id} · ${target}`);
         }

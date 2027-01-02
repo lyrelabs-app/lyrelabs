@@ -105,6 +105,7 @@ const { ProjectTemplateGallery } = load('src/components/project/ProjectTemplateG
     '../../services/notifications.js': { notify: () => {} },
     '../../i18n.js': { t },
     '../../projects/template-catalogue.js': catalogue,
+    './ProjectMediaPreview.js': {},
     '../../settings/preferences.js': {},
     '../common/Icons.js': icons,
     '../common/useGridPageSize.js': load('src/components/common/useGridPageSize.ts'),

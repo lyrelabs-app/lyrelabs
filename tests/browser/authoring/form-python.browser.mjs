@@ -21,6 +21,10 @@ await withWorkspaceServer({ port: '8087' }, async (url) => {
         });
         await click({ selector: 'form[data-protocol-form="participation"] button[type="submit"]' });
 
+        await waitFor(page, { selector: 'form[data-protocol-form="trace"]' });
+        await click({ selector: 'form input[value="382.0"]' });
+        await click({ selector: 'form button[type="submit"]' });
+        await waitFor(page, { selector: 'form[data-protocol-form="range"]' });
         await runAction(page, {
             op: 'type',
             target: { selector: 'form .cm-content' },
@@ -42,7 +46,7 @@ await withWorkspaceServer({ port: '8087' }, async (url) => {
         await waitFor(page, { selector: 'form[data-protocol-form="review"]' });
         await click({ selector: 'form input[type="checkbox"]' });
         await click({ selector: 'form button[type="submit"]' });
-        await waitFor(page, { selector: 'output', contains: 'Score · 3/3' });
+        await waitFor(page, { selector: 'output', contains: 'Score · 4/4' });
         await waitFor(page, { selector: '.protocol-rows', contains: '450.0' });
         await click({ label: 'Save protocol session' });
         await waitFor(page, { selector: 'output', contains: 'Protocol saved in Sessions' });
