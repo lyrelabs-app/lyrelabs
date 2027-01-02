@@ -76,3 +76,20 @@ test('bundled examples declare their intended first workspace page', () => {
     assert.equal(templateStartPage('custom-report'), 'custom-report');
     assert.equal(templateStartPage(undefined, []), 'explore');
 });
+
+test('each project has illustrated instructions for a registered workspace control', async () => {
+    const { walkthroughTarget } = await import('../../../app/src/projects/walkthrough-targets.js');
+    const index = new URL('../../../examples/projects/index.json', import.meta.url);
+    const raw = JSON.parse(readFileSync(index, 'utf8'));
+    const entries = parseProjectCatalogue(raw, base);
+    for (const entry of entries) {
+        const { id, screenshots } = entry;
+        assert.ok(screenshots?.length >= 2, id);
+        assert.equal(new Set(screenshots.map((shot) => shot.path)).size, screenshots.length, id);
+        assert.ok(screenshots[0].target, id);
+        for (const { path, caption, target } of screenshots) {
+            assert.ok(path.startsWith(new URL('./', base).href) && caption.trim(), id);
+            if (target) assert.ok(walkthroughTarget(target), `${id} · ${target}`);
+        }
+    }
+});

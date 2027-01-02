@@ -23,18 +23,20 @@ await withWorkspaceServer({ port: '8086' }, async (url) => {
         const original = await designs();
         assert.equal(original.length, 1);
         await click({ label: 'Preview as participant' });
-        const form = 'form[data-protocol-form="vote"]';
-        await waitFor(page, { selector: form });
-        await click({ selector: form + ' input[name="topic"]:first-of-type' });
-        await click({ selector: form + ' input[name="present"]' });
-        await click({ selector: form + ' button[type="submit"]' });
-        const followup = 'form[data-protocol-form="demo"]';
-        await waitFor(page, { selector: followup });
-        assert.equal(
-            await page.evaluate(`document.querySelectorAll('${followup} input[type=file]').length`),
-            2,
-        );
-        await click({ selector: followup + ' button[type="submit"]' });
+        await waitFor(page, {
+            selector: 'form[data-protocol-form="participation"]',
+            contains: 'voluntary',
+        });
+        await click({
+            selector: 'form[data-protocol-form="participation"] input[type="checkbox"]',
+        });
+        await click({ selector: 'form[data-protocol-form="participation"] button[type="submit"]' });
+        for (const id of ['gain', 'loss', 'framing']) {
+            const form = 'form[data-protocol-form="' + id + '"]';
+            await waitFor(page, { selector: form });
+            await click({ selector: form + ' input[type=radio]' });
+            await click({ selector: form + ' button[type=submit]' });
+        }
         await waitFor(page, { selector: '.participant-completion', contains: 'Preview complete' });
         await click({ selector: '.modal-footer button:enabled', text: 'Close' });
         await waitFor(page, { selector: 'body:not(:has(dialog[open]))' });
@@ -46,7 +48,7 @@ await withWorkspaceServer({ port: '8086' }, async (url) => {
         await runAction(page, {
             op: 'input',
             target: { selector: 'dialog[open] input[required]' },
-            value: 'Workshop waitlist',
+            value: 'Risk preferences',
         });
         await click({ selector: 'dialog[open] button', text: 'Create experiment' });
         await waitFor(page, { selector: `${selector}:has(option:nth-of-type(2):checked)` });

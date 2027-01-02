@@ -28,13 +28,20 @@ await withWorkspaceServer({ port: '8194' }, async (url) => {
             width: 1320,
             height: 840,
             deviceScaleFactor: 1,
-            stage: 'project',
         });
         off();
         await page.command('Fetch.disable');
         assert.equal(requests, 2);
         await waitFor(page, { selector: '.protocol-intro', contains: 'ink colour' });
-        await click({ selector: '.protocol-intro button' });
+        await click({ selector: '[data-walkthrough-target="explore.play"]' });
+        await waitFor(page, {
+            selector: 'form[data-protocol-form="participation"]',
+            contains: 'voluntary',
+        });
+        await click({
+            selector: 'form[data-protocol-form="participation"] input[type="checkbox"]',
+        });
+        await click({ selector: 'form[data-protocol-form="participation"] button[type="submit"]' });
         await waitFor(page, { selector: '.scientific-canvas', contains: 'Choose the ink colour' });
         const keys = {
             'rgb(255, 102, 102)': 'R',
@@ -73,6 +80,12 @@ await withWorkspaceServer({ port: '8194' }, async (url) => {
         await waitFor(page, {
             selector: '.simulation-viewport output',
             contains: 'Correct: 23/24',
+        });
+        await click({ selector: '.primary-viewport .action-family summary', label: 'Add view' });
+        await click({ selector: '.primary-viewport button[aria-label="Response time (ms)"]' });
+        await waitFor(page, {
+            selector: '[data-capture-control="graph.figure"]',
+            contains: 'congruent',
         });
         await click({ id: 'navigation.datasets' });
         for (const text of ['Open dataset library', 'Open dataset', 'participant-summary.csv'])

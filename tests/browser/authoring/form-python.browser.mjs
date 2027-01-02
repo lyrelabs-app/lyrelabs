@@ -11,7 +11,16 @@ await withWorkspaceServer({ port: '8087' }, async (url) => {
             width: 1640,
             height: 920,
         });
-        await click({ label: 'Run protocol' });
+        await click({ selector: '[data-walkthrough-target="explore.play"]' });
+        await waitFor(page, {
+            selector: 'form[data-protocol-form="participation"]',
+            contains: 'voluntary',
+        });
+        await click({
+            selector: 'form[data-protocol-form="participation"] input[type="checkbox"]',
+        });
+        await click({ selector: 'form[data-protocol-form="participation"] button[type="submit"]' });
+
         await runAction(page, {
             op: 'type',
             target: { selector: 'form .cm-content' },

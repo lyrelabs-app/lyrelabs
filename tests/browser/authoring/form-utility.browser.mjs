@@ -8,7 +8,6 @@ import { setupWorkspace, withWorkspaceServer } from '../../../scripts/capture/wo
 await withWorkspaceServer({ port: '8098' }, async (url) => {
     await withCapturePage(async (page) => {
         const click = (target) => runAction(page, { op: 'click', target });
-        const choose = (value) => click({ selector: 'form input[value="' + value + '"]' });
         const submit = () => click({ selector: 'form button[type="submit"]' });
         const show = (id) => waitFor(page, { selector: 'form[data-protocol-form="' + id + '"]' });
         await setupWorkspace(page, url, {
@@ -19,8 +18,16 @@ await withWorkspaceServer({ port: '8098' }, async (url) => {
         });
         await click({ selector: 'button', text: 'Open experiment' });
         await click({ label: 'Preview as participant' });
-        await show('task');
-        await waitFor(page, { selector: 'form h2 img.study-logo' });
+        await click({ selector: '.modal-footer button', text: 'Continue' });
+        await waitFor(page, {
+            selector: 'form[data-protocol-form="participation"]',
+            contains: 'voluntary',
+        });
+        await click({
+            selector: 'form[data-protocol-form="participation"] input[type="checkbox"]',
+        });
+        await click({ selector: 'form[data-protocol-form="participation"] button[type="submit"]' });
+        await show('load');
         for (const [width, height] of [
             [1440, 900],
             [820, 670],
@@ -33,36 +40,24 @@ await withWorkspaceServer({ port: '8098' }, async (url) => {
                 ),
             );
         }
-        await runAction(page, {
-            op: 'select',
-            target: { selector: 'form select[name="activity"]' },
-            value: 'Build a flow',
-        });
-        await choose('All of it');
-        await submit();
-        await show('value');
-        await choose('4');
-        await choose('Less');
-        await choose('Yes');
-        await submit();
-        await show('contrast');
-        await waitFor(page, { selector: 'form .question-tile:nth-child(2) img', ready: true });
-        const stacked = () =>
-            page.evaluate(`(() => {
-            const [a,b] = [...document.querySelectorAll('form .question-tile')]
-                .map(el => el.getBoundingClientRect());
-            return b.top >= a.bottom;
-        })()`);
-        assert.equal(await stacked(), true);
         await page.viewport(1440, 900, 1);
-        assert.equal(await stacked(), false);
-        await choose('Light');
+        for (const [field, value] of Object.entries({
+            mental: 45,
+            physical: 10,
+            temporal: 35,
+            performance: 15,
+            effort: 60,
+            frustration: 20,
+        })) {
+            await runAction(page, {
+                op: 'input',
+                target: { selector: 'form input[name="' + field + '"]' },
+                value: String(value),
+            });
+        }
         await submit();
-        await show('priorities');
-        await submit();
-        await show('review');
-        assert.equal(await page.evaluate("document.querySelectorAll('form dl').length"), 4);
-        await click({ selector: 'form input[type="checkbox"]' });
+        await show('profile');
+        await waitFor(page, { selector: 'form dl', contains: '45' });
         await submit();
         await waitFor(page, { selector: '.participant-completion', contains: 'Preview complete' });
         await click({ selector: '.modal-footer button:enabled', text: 'Close' });
@@ -73,7 +68,7 @@ await withWorkspaceServer({ port: '8098' }, async (url) => {
         await click({ role: 'button', label: 'Forms' });
         await waitFor(page, {
             selector: '.flow-node-title',
-            contains: 'All of it → Your experience',
+            contains: 'Rate the task you just finished',
         });
         await waitFor(page, { selector: '.form-page-controls select' });
         const pages = () =>
@@ -112,7 +107,7 @@ await withWorkspaceServer({ port: '8098' }, async (url) => {
             key: { key: 'ArrowLeft', code: 'ArrowLeft' },
         });
         await click({ selector: 'dialog button', text: 'Preview page' });
-        await waitFor(page, { selector: 'dialog form[data-protocol-form="task"] .study-logo' });
+        await waitFor(page, { selector: 'dialog form[data-protocol-form="participation"] input' });
         assert.equal(
             await page.evaluate(
                 "getComputedStyle(document.querySelector('dialog form > fieldset > div')).gridColumn",

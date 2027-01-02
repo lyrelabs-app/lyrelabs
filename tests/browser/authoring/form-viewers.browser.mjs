@@ -11,6 +11,7 @@ await withWorkspaceServer({ port: '8088' }, async (url) => {
     await withCapturePage(async (page) => {
         await setupWorkspace(page, url, {
             project: clip.project,
+            stage: clip.setup,
             width: clip.width,
             height: clip.height,
             deviceScaleFactor: 1,

@@ -119,7 +119,7 @@ test('gallery protocol startup resolves the real saved Flow and exact scene reso
             controls,
         );
         assert(preview.name.endsWith('.protocol.simulation.json'));
-        if (id.startsWith('web')) assert.equal(preview.attachments.length, 3);
+        assert.equal(preview.attachments?.length ?? 0, 0);
     }
     assert.equal(
         parseExplorerPreferences({ startupProtocol: { design: '', flow: 'x' } }).startupProtocol,

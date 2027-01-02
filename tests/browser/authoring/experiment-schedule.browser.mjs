@@ -29,7 +29,7 @@ await withWorkspaceServer({ port: '8097' }, async (url) => {
             input.dispatchEvent(new Event('input',{bubbles:true}));
         })()`);
         await click({ selector: 'dialog button', text: 'Save and preview' });
-        await waitFor(page, { selector: 'form[data-protocol-form="vote"]' });
+        await waitFor(page, { selector: 'form[data-protocol-form="participation"]' });
         await waitFor(page, { selector: '.modal-footer time' });
         assert.match(
             await page.evaluate("document.querySelector('.modal-footer time').textContent"),

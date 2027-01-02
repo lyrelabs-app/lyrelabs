@@ -92,7 +92,11 @@ const entries = catalogue.parseProjectCatalogue(
 const orig = mocks.react.useState;
 let i = 0;
 mocks.react.useState = (initial) =>
-    ++i === 1 ? [entries, () => {}] : initial === true ? [false, () => {}] : orig(initial);
+    Array.isArray(initial) && ++i === 1
+        ? [entries, () => {}]
+        : initial === true
+          ? [false, () => {}]
+          : orig(initial);
 mocks.react.useRef = () => ({ current: null });
 mocks.react.useEffect = () => {};
 mocks.react.useLayoutEffect = () => {};
